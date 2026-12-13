@@ -1,0 +1,3844 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#9b1f8c" />
+  <title>Nodus Networking — nodusnetworking.com</title>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Cliente oficial do Supabase via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Aplica o tema salvo ou preferência do sistema antes da primeira pintura para evitar flash -->
+  <script>
+    (function applyInitialTheme() {
+      try {
+        var THEME_STORAGE_KEY = 'nodus_theme_preference_v1';
+        var saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = (saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (_) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <style>
+    /* =========================================================================
+       RESET & DESIGN TOKENS (Tema Claro e Escuro + Mobile-First Responsive)
+    ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --pink-primary: #c9006b;
+      --pink-hover: #a90059;
+      --purple-light: #d248bd;
+      --purple-mid: #9b1f8c;
+      --purple-deep: #6b1163;
+      --pink-soft-bg: #fdf5fa;
+      --pink-soft-border: #f2dced;
+      --pink-avatar-bg: #f9d8ec;
+      --text-dark: #261822;
+      --text-muted: #766370;
+      --placeholder-color: #a694a0;
+      --border-input: #e6d6e0;
+      --nav-border: #f0e4ec;
+      --surface-elevated: #ffffff;
+      --bg-app: #ffffff;
+      --bg-backdrop: #f5eff3;
+      --shell-shadow: 0 10px 34px rgba(38, 24, 34, 0.08);
+      --camera-ring: #ffffff;
+      --error-bg: #fff0f5;
+      --error-border: #f4b7cb;
+      --error-text: #9e113c;
+      --success-bg: #effaf3;
+      --success-border: #b7e4c7;
+      --success-text: #166534;
+    }
+
+    :root[data-theme="dark"] {
+      --pink-primary: #e040a0;
+      --pink-hover: #f257b4;
+      --purple-light: #df58cb;
+      --purple-mid: #b432a4;
+      --purple-deep: #7b1872;
+      --pink-soft-bg: #231522;
+      --pink-soft-border: #3d243b;
+      --pink-avatar-bg: #3b1e39;
+      --text-dark: #f7eef5;
+      --text-muted: #b69fb2;
+      --placeholder-color: #877183;
+      --border-input: #3e273c;
+      --nav-border: #2c1a2b;
+      --surface-elevated: #1c101b;
+      --bg-app: #140b14;
+      --bg-backdrop: #0d070d;
+      --shell-shadow: 0 12px 38px rgba(0, 0, 0, 0.55);
+      --camera-ring: #140b14;
+      --error-bg: #361322;
+      --error-border: #6e2443;
+      --error-text: #ff9ec4;
+      --success-bg: #112c1d;
+      --success-border: #245c3c;
+      --success-text: #86efac;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-backdrop);
+      color: var(--text-dark);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Container responsivo: ocupa 100% no mobile e centraliza em telas maiores */
+    #app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shell-shadow);
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    @media (max-width: 460px) {
+      #app-shell {
+        max-width: 100%;
+        box-shadow: none;
+      }
+    }
+
+    /* Botão flutuante Sol/Lua no canto superior direito do contêiner */
+    .top-right-theme-btn {
+      position: fixed;
+      top: 12px;
+      right: max(12px, calc(50% - 216px));
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border-input);
+      background-color: var(--surface-elevated);
+      color: var(--text-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 45;
+      box-shadow: 0 6px 18px rgba(38, 24, 34, 0.12);
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+    }
+
+    @media (max-width: 460px) {
+      .top-right-theme-btn {
+        right: 12px;
+      }
+    }
+
+    .top-right-theme-btn:hover {
+      border-color: var(--purple-mid);
+      color: var(--purple-mid);
+    }
+
+    .top-right-theme-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* =========================================================================
+       CONTROLE ESTRITO DE VISIBILIDADE DAS TELAS (VIEWS)
+    ========================================================================= */
+    .view {
+      display: none !important;
+      width: 100%;
+      flex: 1;
+      padding: 22px 18px 96px;
+    }
+
+    .view.active {
+      display: flex !important;
+      flex-direction: column;
+    }
+
+    .view.auth-view {
+      padding-bottom: 32px;
+      justify-content: flex-start;
+    }
+
+    /* =========================================================================
+       CABEÇALHO DE MARCA E LOGOTIPO CIRCULAR (GRADIENTE ROXO + GLOBO BRANCO + N)
+    ========================================================================= */
+    .brand-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-top: 10px;
+      margin-bottom: 20px;
+    }
+
+    .brand-circle {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #d248bd 0%, #9b1f8c 55%, #6b1163 100%);
+      color: #ffffff;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      user-select: none;
+      box-shadow: 0 10px 24px rgba(107, 17, 99, 0.32);
+      overflow: hidden;
+    }
+
+    .brand-globe-svg {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      color: #ffffff;
+      opacity: 0.92;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .brand-logo-letter {
+      position: relative;
+      z-index: 2;
+      font-size: 31px;
+      font-weight: 800;
+      line-height: 1;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+      text-shadow: 0 2px 10px rgba(42, 4, 38, 0.72), 0 0 2px rgba(42, 4, 38, 0.9);
+    }
+
+    .brand-domain {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-dark);
+      letter-spacing: -0.3px;
+    }
+
+    .brand-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .page-title {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 16px;
+      letter-spacing: -0.3px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      min-height: 40px;
+      padding-right: 44px;
+    }
+
+    .top-bar-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .icon-back-btn {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: transparent;
+      border-radius: 50%;
+      color: var(--text-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .icon-back-btn:active {
+      background-color: var(--pink-soft-bg);
+    }
+
+    /* =========================================================================
+       MENSAGENS DE FEEDBACK INLINE E BANNER DE VISITANTE
+    ========================================================================= */
+    .status-banner {
+      display: none;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+      word-break: break-word;
+    }
+
+    .status-banner.visible {
+      display: block;
+    }
+
+    .status-banner.error {
+      background-color: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .status-banner.success {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .status-banner.info {
+      background-color: var(--pink-soft-bg);
+      border-color: var(--pink-soft-border);
+      color: var(--text-dark);
+    }
+
+    .guest-notice-bar {
+      display: none;
+      width: 100%;
+      background-color: var(--pink-soft-bg);
+      border: 1px solid var(--pink-soft-border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.8px;
+      color: var(--text-dark);
+    }
+
+    .guest-notice-bar.visible {
+      display: flex;
+    }
+
+    .guest-notice-cta {
+      border: none;
+      background: linear-gradient(135deg, var(--purple-light), var(--purple-mid));
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      padding: 7px 13px;
+      border-radius: 9999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       FORMULÁRIOS, CAMPOS E BOTÕES
+    ========================================================================= */
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+    }
+
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--border-input);
+      background-color: var(--surface-elevated);
+      color: var(--text-dark);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+    }
+
+    .form-input::placeholder,
+    .form-textarea::placeholder {
+      color: var(--placeholder-color);
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+      border-color: var(--purple-mid);
+      box-shadow: 0 0 0 3px rgba(155, 31, 140, 0.18);
+    }
+
+    .form-textarea {
+      min-height: 98px;
+      resize: vertical;
+    }
+
+    .btn-pill-primary {
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 9999px;
+      border: none;
+      background: linear-gradient(135deg, #d248bd, #9b1f8c, #6b1163);
+      color: #ffffff;
+      font-size: 15.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      line-height: 1.25;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+      box-shadow: 0 8px 20px rgba(155, 31, 140, 0.25);
+    }
+
+    .btn-pill-primary:hover:not(:disabled) {
+      opacity: 0.96;
+    }
+
+    .btn-pill-primary:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn-pill-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-pill-outline {
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-input);
+      background-color: var(--surface-elevated);
+      color: var(--purple-mid);
+      font-size: 14.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-pill-outline:active {
+      background-color: var(--pink-soft-bg);
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background-color: var(--border-input);
+    }
+
+    .btn-whatsapp {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 9999px;
+      border: none;
+      background-color: #16a34a;
+      color: #ffffff;
+      font-size: 15.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-whatsapp:active {
+      transform: scale(0.985);
+      background-color: #15803d;
+    }
+
+    .text-link-center {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 8px 4px;
+    }
+
+    .link-pink {
+      color: var(--purple-mid);
+      font-weight: 600;
+      margin: 8px 0 2px;
+    }
+
+    .link-muted {
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* =========================================================================
+       CARDS, PASSO A PASSO, ILUSTRAÇÕES, SELETOR DE TEMA E AVATARES
+    ========================================================================= */
+    .soft-card {
+      background-color: var(--pink-soft-bg);
+      border: 1px solid var(--pink-soft-border);
+      border-radius: 18px;
+      padding: 18px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .theme-switch-card {
+      background-color: var(--pink-soft-bg);
+      border: 1px solid var(--pink-soft-border);
+      border-radius: 18px;
+      padding: 15px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .theme-switch-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .theme-switch-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .theme-segmented {
+      display: inline-flex;
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--border-input);
+      border-radius: 9999px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .theme-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .theme-seg-btn.active {
+      background: linear-gradient(135deg, var(--purple-light), var(--purple-mid));
+      color: #ffffff;
+    }
+
+    .hub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hub-card {
+      width: 100%;
+      background-color: var(--pink-soft-bg);
+      border: 1px solid var(--pink-soft-border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s ease, transform 0.1s ease, background-color 0.2s ease;
+    }
+
+    .hub-card:active {
+      transform: scale(0.99);
+      border-color: var(--purple-light);
+    }
+
+    .hub-icon-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #d248bd, #9b1f8c, #6b1163);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hub-card-label {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-dark);
+      flex: 1;
+    }
+
+    .hub-badge {
+      background-color: var(--purple-mid);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 9999px;
+    }
+
+    .info-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .info-card {
+      background-color: var(--pink-soft-bg);
+      border: 1px solid var(--pink-soft-border);
+      border-radius: 18px;
+      padding: 16px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .info-card-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+    }
+
+    .info-card-text {
+      font-size: 13.8px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .guide-illustration {
+      width: 100%;
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--pink-soft-border);
+      border-radius: 14px;
+      padding: 10px;
+      margin: 10px 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .guide-illustration svg {
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+      display: block;
+    }
+
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 6px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.8px;
+      color: var(--text-dark);
+      line-height: 1.45;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background-color: var(--purple-mid);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .share-box-field {
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--border-input);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-dark);
+      word-break: break-all;
+      margin-top: 6px;
+    }
+
+    .avatar-lg {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background-color: var(--pink-avatar-bg);
+      color: var(--purple-mid);
+      font-size: 32px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-sm {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background-color: var(--pink-avatar-bg);
+      color: var(--purple-mid);
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-lg img,
+    .avatar-sm img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* =========================================================================
+       PERFIL E DETALHE DO PERFIL
+    ========================================================================= */
+    .profile-card-centered {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 24px 18px;
+    }
+
+    .profile-name {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-top: 12px;
+      word-break: break-word;
+    }
+
+    .profile-handle-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--purple-mid);
+      text-decoration: underline;
+      margin-top: 6px;
+      background: none;
+      border: none;
+      font-family: inherit;
+      cursor: pointer;
+      word-break: break-all;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .profile-handle-link:active {
+      background-color: var(--pink-avatar-bg);
+    }
+
+    .profile-muted-line {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      word-break: break-word;
+    }
+
+    .profile-bio {
+      font-size: 14.5px;
+      color: var(--text-dark);
+      margin-top: 10px;
+      line-height: 1.45;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .profile-bio.empty {
+      color: var(--text-muted);
+    }
+
+    .likes-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 18px 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--purple-mid);
+    }
+
+    .like-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      border: 1px solid var(--pink-soft-border);
+      background-color: var(--pink-soft-bg);
+      color: var(--purple-mid);
+      font-size: 14.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .like-toggle-btn.liked {
+      background: linear-gradient(135deg, #d248bd, #9b1f8c, #6b1163);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .like-toggle-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .likes-counter-muted {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .avatar-edit-wrapper {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      margin: 4px auto 20px;
+    }
+
+    .camera-badge-btn {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: var(--purple-mid);
+      color: #ffffff;
+      border: 3px solid var(--camera-ring);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    }
+
+    /* =========================================================================
+       LISTAS (ENCONTRAR & CONVITES) E ESTADOS VAZIOS
+    ========================================================================= */
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 16px;
+    }
+
+    .person-card {
+      width: 100%;
+      background-color: var(--pink-soft-bg);
+      border: 1px solid var(--pink-soft-border);
+      border-radius: 18px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .person-card-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+      background: none;
+      border: none;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .person-card-name {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-dark);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .person-card-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .trash-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--error-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .trash-btn:active {
+      background-color: var(--pink-avatar-bg);
+    }
+
+    .empty-state-box {
+      margin-top: 20px;
+      background-color: var(--pink-soft-bg);
+      border: 1px solid var(--pink-soft-border);
+      border-radius: 18px;
+      padding: 26px 18px;
+      text-align: center;
+    }
+
+    .empty-state-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .empty-state-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* =========================================================================
+       BARRA DE NAVEGAÇÃO INFERIOR FIXA
+    ========================================================================= */
+    #bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      height: 68px;
+      background-color: var(--bg-app);
+      border-top: 1px solid var(--nav-border);
+      z-index: 30;
+      justify-content: space-around;
+      align-items: center;
+      padding: 4px 4px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    @media (max-width: 460px) {
+      #bottom-nav {
+        max-width: 100%;
+      }
+    }
+
+    #bottom-nav.visible {
+      display: flex;
+    }
+
+    .nav-item {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 0 2px;
+      cursor: pointer;
+    }
+
+    .nav-item span {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .nav-item.active {
+      color: var(--purple-mid);
+    }
+
+    /* =========================================================================
+       TOAST DE NOTIFICAÇÃO E MODAIS (RECUPERAÇÃO DE SENHA & CONTA NECESSÁRIA)
+    ========================================================================= */
+    #toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translate(-50%, -16px);
+      background-color: var(--text-dark);
+      color: var(--bg-app);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 70;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .overlay-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(10, 5, 10, 0.62);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .overlay-backdrop.open {
+      display: flex;
+    }
+
+    .dialog-box {
+      width: 100%;
+      max-width: 380px;
+      background-color: var(--bg-app);
+      border: 1px solid var(--pink-soft-border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Botão Sol / Lua no canto superior direito -->
+    <button
+      id="top-theme-toggle-btn"
+      type="button"
+      class="top-right-theme-btn"
+      aria-label="Alternar entre modo claro e escuro"
+      title="Alternar modo claro / escuro"
+      onclick="toggleAppTheme()"
+    >
+      <!-- Ícone de Lua (exibido quando está no modo claro para alternar para escuro) -->
+      <svg id="top-theme-icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+      <!-- Ícone de Sol (exibido quando está no modo escuro para alternar para claro) -->
+      <svg id="top-theme-icon-sun" class="hidden" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+    </button>
+
+    <!-- Notificação Toast -->
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <!-- ===================================================================
+         1. TELA: LOGIN ("Entrar") — ENTRADA DIRETA (SEM TELA DE BOAS-VINDAS)
+    ==================================================================== -->
+    <main id="view-login" class="view auth-view active">
+      <div class="brand-header">
+        <div class="brand-circle" aria-label="Logo Nodus">
+          <svg class="brand-globe-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5"></circle>
+            <line x1="2.5" y1="12" x2="21.5" y2="12"></line>
+            <path d="M12 2.5a14.5 14.5 0 0 1 4 9.5 14.5 14.5 0 0 1-4 9.5 14.5 14.5 0 0 1-4-9.5 14.5 14.5 0 0 1 4-9.5z"></path>
+          </svg>
+          <span class="brand-logo-letter">N</span>
+        </div>
+        <div class="brand-domain">nodusnetworking.com</div>
+        <div class="brand-subtitle">Divulgue seu perfil e ganhe visitas reais no Instagram</div>
+      </div>
+
+      <h1 class="page-title">Entrar</h1>
+
+      <div id="login-feedback" class="status-banner" role="alert" aria-live="polite"></div>
+
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label" for="login-email">E-mail</label>
+          <input id="login-email" class="form-input" type="email" placeholder="seu@email.com" autocomplete="email" required />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 18px;">
+          <label class="form-label" for="login-password">Senha</label>
+          <input id="login-password" class="form-input" type="password" placeholder="Sua senha" autocomplete="current-password" required />
+        </div>
+
+        <button id="login-submit-btn" type="submit" class="btn-pill-primary">Entrar</button>
+      </form>
+
+      <button type="button" class="text-link-center link-pink" onclick="openForgotModal()">
+        Esqueci minha senha
+      </button>
+
+      <button type="button" class="text-link-center link-muted" onclick="switchView('signup')">
+        Não tem conta? Criar conta
+      </button>
+
+      <div class="auth-divider">ou</div>
+
+      <button type="button" class="btn-pill-outline" onclick="enterGuestMode()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <span>Entrar sem uma conta</span>
+      </button>
+    </main>
+
+    <!-- ===================================================================
+         2. TELA: CADASTRO ("Criar conta")
+    ==================================================================== -->
+    <main id="view-signup" class="view auth-view">
+      <div class="brand-header">
+        <div class="brand-circle" aria-label="Logo Nodus">
+          <svg class="brand-globe-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5"></circle>
+            <line x1="2.5" y1="12" x2="21.5" y2="12"></line>
+            <path d="M12 2.5a14.5 14.5 0 0 1 4 9.5 14.5 14.5 0 0 1-4 9.5 14.5 14.5 0 0 1-4-9.5 14.5 14.5 0 0 1 4-9.5z"></path>
+          </svg>
+          <span class="brand-logo-letter">N</span>
+        </div>
+        <div class="brand-domain">nodusnetworking.com</div>
+        <div class="brand-subtitle">Crie sua conta no Supabase para divulgar seu Instagram</div>
+      </div>
+
+      <h1 class="page-title">Criar conta</h1>
+
+      <div id="signup-feedback" class="status-banner" role="alert" aria-live="polite"></div>
+
+      <form id="signup-form" onsubmit="handleSignup(event)">
+        <div class="form-group">
+          <label class="form-label" for="signup-email">E-mail</label>
+          <input id="signup-email" class="form-input" type="email" placeholder="seu@email.com" autocomplete="email" required />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 18px;">
+          <label class="form-label" for="signup-password">Senha</label>
+          <input id="signup-password" class="form-input" type="password" placeholder="Sua senha (mín. 6 caracteres)" autocomplete="new-password" required />
+        </div>
+
+        <button id="signup-submit-btn" type="submit" class="btn-pill-primary">Criar conta</button>
+      </form>
+
+      <button type="button" class="text-link-center link-muted" onclick="switchView('login')">
+        Já tem conta? Entrar
+      </button>
+
+      <div class="auth-divider">ou</div>
+
+      <button type="button" class="btn-pill-outline" onclick="enterGuestMode()">
+        <span>Entrar sem uma conta</span>
+      </button>
+    </main>
+
+    <!-- ===================================================================
+         3. TELA: INÍCIO ("Início")
+    ==================================================================== -->
+    <section id="view-home" class="view">
+      <div class="brand-header" style="margin-bottom: 18px;">
+        <div class="brand-circle" aria-label="Logo Nodus">
+          <svg class="brand-globe-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5"></circle>
+            <line x1="2.5" y1="12" x2="21.5" y2="12"></line>
+            <path d="M12 2.5a14.5 14.5 0 0 1 4 9.5 14.5 14.5 0 0 1-4 9.5 14.5 14.5 0 0 1-4-9.5 14.5 14.5 0 0 1 4-9.5z"></path>
+          </svg>
+          <span class="brand-logo-letter">N</span>
+        </div>
+        <div class="brand-domain">nodusnetworking.com</div>
+        <div class="brand-subtitle">Central rápida do Nodus Networking</div>
+      </div>
+
+      <div id="home-guest-bar" class="guest-notice-bar">
+        <span>Modo visitante: entre para salvar edições, curtir ou convidar.</span>
+        <button type="button" class="guest-notice-cta" onclick="switchView('login')">Entrar</button>
+      </div>
+
+      <div id="home-feedback" class="status-banner" role="status" aria-live="polite"></div>
+
+      <div class="hub-list">
+        <button type="button" class="hub-card" onclick="switchView('profile')">
+          <span class="hub-icon-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </span>
+          <span class="hub-card-label">Perfil</span>
+        </button>
+
+        <button type="button" class="hub-card" onclick="switchView('search')">
+          <span class="hub-icon-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <span class="hub-card-label">Encontrar Perfis</span>
+        </button>
+
+        <button type="button" class="hub-card" onclick="switchView('invites')">
+          <span class="hub-icon-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+          </span>
+          <span class="hub-card-label">Convites Recebidos</span>
+          <span id="hub-invites-badge" class="hub-badge hidden">0</span>
+        </button>
+
+        <button type="button" class="hub-card" onclick="switchView('account')">
+          <span class="hub-icon-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </span>
+          <span class="hub-card-label">Conta</span>
+        </button>
+
+        <button type="button" class="hub-card" onclick="switchView('about')">
+          <span class="hub-icon-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </span>
+          <span class="hub-card-label">Sobre o app</span>
+        </button>
+
+        <button type="button" class="hub-card" onclick="switchView('download')">
+          <span class="hub-icon-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </span>
+          <span class="hub-card-label">Download</span>
+        </button>
+
+        <button type="button" class="hub-card" onclick="switchView('share')">
+          <span class="hub-icon-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+          </span>
+          <span class="hub-card-label">Compartilhar</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         4. TELA: SOBRE O APP ("Sobre o app")
+    ==================================================================== -->
+    <section id="view-about" class="view">
+      <div class="top-bar">
+        <button type="button" class="icon-back-btn" aria-label="Voltar para Início" onclick="switchView('home')">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+        <h2 class="top-bar-title">Sobre o app</h2>
+      </div>
+
+      <div class="info-sections">
+        <div class="info-card">
+          <div class="info-card-title">1. Entre com sua conta no Nodus</div>
+          <p class="info-card-text">
+            Faça login com seu e-mail e senha para vincular suas curtidas, convites e perfil diretamente à sua conta no Supabase.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-title">2. Personalize seu perfil e link do Instagram</div>
+          <p class="info-card-text">
+            Abra "Perfil" e toque em "Editar Perfil" para atualizar seu nome, foto, bio e @ ou link do Instagram. Ao tocar no @usuario, o Instagram abre direto.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-title">3. Descubra perfis e convide para conhecer seu perfil</div>
+          <p class="info-card-text">
+            Em "Encontrar", toque em "Buscar" para sortear até 5 perfis aleatórios na lista. Toque em um perfil para ver detalhes, curtir ou convidar a pessoa a conhecer seu perfil.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-title">4. Convites recebidos, instalação e compartilhamento</div>
+          <p class="info-card-text">
+            Acompanhe seus convites recebidos em "Convites", instale o app na tela inicial em "Download" e indique amigos em "Compartilhar".
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         5. TELA: DOWNLOAD / INSTALAR PWA ("Download")
+    ==================================================================== -->
+    <section id="view-download" class="view">
+      <div class="top-bar">
+        <button type="button" class="icon-back-btn" aria-label="Voltar para Início" onclick="switchView('home')">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+        <h2 class="top-bar-title">Download</h2>
+      </div>
+
+      <div class="info-sections">
+        <div class="info-card">
+          <div class="info-card-title">Instale o Nodus Networking na tela inicial</div>
+          <p class="info-card-text">
+            Adicione o aplicativo direto na tela inicial do seu celular para abrir em tela cheia, com acesso rápido e sem precisar baixar instaladores pesados.
+          </p>
+        </div>
+
+        <!-- Android (Chrome) -->
+        <div class="info-card">
+          <div class="info-card-title">No Android (Google Chrome)</div>
+          <div class="guide-illustration">
+            <svg viewBox="0 0 280 156" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Passo a passo para instalar PWA no Android Chrome">
+              <rect x="46" y="8" width="188" height="140" rx="18" fill="var(--pink-soft-bg)" stroke="var(--border-input)" stroke-width="2"/>
+              <rect x="58" y="18" width="164" height="26" rx="8" fill="var(--surface-elevated)" stroke="var(--pink-soft-border)" stroke-width="1.5"/>
+              <text x="70" y="35" fill="var(--text-muted)" font-family="Inter, sans-serif" font-size="10" font-weight="600">nodusnetworking.com</text>
+              <circle cx="208" cy="26" r="1.7" fill="var(--purple-mid)"/>
+              <circle cx="208" cy="31" r="1.7" fill="var(--purple-mid)"/>
+              <circle cx="208" cy="36" r="1.7" fill="var(--purple-mid)"/>
+              <circle cx="208" cy="31" r="10.5" stroke="var(--purple-mid)" stroke-width="1.8" stroke-dasharray="3 2"/>
+              <rect x="82" y="51" width="134" height="58" rx="12" fill="var(--surface-elevated)" stroke="var(--border-input)" stroke-width="1.5"/>
+              <rect x="90" y="59" width="118" height="22" rx="7" fill="var(--pink-avatar-bg)"/>
+              <path d="M101 66v8m0 0l-3-3m3 3l3-3" stroke="var(--purple-mid)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="111" y="73" fill="var(--text-dark)" font-family="Inter, sans-serif" font-size="9.5" font-weight="700">Instalar aplicativo</text>
+              <text x="94" y="96" fill="var(--text-muted)" font-family="Inter, sans-serif" font-size="9">Adicionar à tela inicial</text>
+              <rect x="132" y="117" width="82" height="22" rx="11" fill="var(--purple-mid)"/>
+              <text x="173" y="131" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="9.5" font-weight="700">Instalar</text>
+            </svg>
+          </div>
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num">1</span>
+              <span>Abra <strong>https://nodusnetworking.com</strong> no <strong>Google Chrome</strong>.</span>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <span>Toque no menu de <strong>três pontinhos (⋮)</strong> no canto superior direito.</span>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <span>Selecione <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar à tela inicial"</strong>.</span>
+            </li>
+            <li class="step-item">
+              <span class="step-num">4</span>
+              <span>Confirme em <strong>"Instalar"</strong> para fixar o ícone na tela inicial.</span>
+            </li>
+          </ol>
+        </div>
+
+        <!-- iPhone (Safari) -->
+        <div class="info-card">
+          <div class="info-card-title">No iPhone (Safari)</div>
+          <div class="guide-illustration">
+            <svg viewBox="0 0 280 156" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Passo a passo para instalar PWA no iPhone Safari">
+              <rect x="46" y="8" width="188" height="140" rx="20" fill="var(--pink-soft-bg)" stroke="var(--border-input)" stroke-width="2"/>
+              <rect x="115" y="14" width="50" height="5" rx="2.5" fill="var(--border-input)"/>
+              <rect x="64" y="28" width="152" height="58" rx="12" fill="var(--surface-elevated)" stroke="var(--border-input)" stroke-width="1.5"/>
+              <rect x="72" y="37" width="136" height="23" rx="8" fill="var(--pink-avatar-bg)"/>
+              <rect x="81" y="43" width="11" height="11" rx="2.5" stroke="var(--purple-mid)" stroke-width="1.6"/>
+              <path d="M86.5 45.5v6M83.5 48.5h6" stroke="var(--purple-mid)" stroke-width="1.6" stroke-linecap="round"/>
+              <text x="98" y="52" fill="var(--text-dark)" font-family="Inter, sans-serif" font-size="9" font-weight="700">Adicionar à Tela de Início</text>
+              <text x="81" y="74" fill="var(--text-muted)" font-family="Inter, sans-serif" font-size="9">Depois toque em "Adicionar"</text>
+              <rect x="58" y="106" width="164" height="30" rx="10" fill="var(--surface-elevated)" stroke="var(--pink-soft-border)" stroke-width="1.5"/>
+              <circle cx="140" cy="121" r="12" fill="var(--pink-avatar-bg)" stroke="var(--purple-mid)" stroke-width="1.6"/>
+              <rect x="134.5" y="118.5" width="11" height="9" rx="2" stroke="var(--purple-mid)" stroke-width="1.6"/>
+              <path d="M140 122v-7.5m0 0l-2.8 2.8m2.8-2.8l2.8 2.8" stroke="var(--purple-mid)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num">1</span>
+              <span>Abra <strong>https://nodusnetworking.com</strong> no navegador <strong>Safari</strong>.</span>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <span>Toque no botão <strong>Compartilhar</strong> (quadrado com seta para cima).</span>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <span>Role para baixo e toque em <strong>"Adicionar à Tela de Início"</strong>.</span>
+            </li>
+            <li class="step-item">
+              <span class="step-num">4</span>
+              <span>Toque em <strong>"Adicionar"</strong> no canto superior direito para concluir.</span>
+            </li>
+          </ol>
+        </div>
+
+        <button type="button" class="btn-pill-primary" onclick="handleCopyAppLink()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copiar link oficial (nodusnetworking.com)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         6. TELA: COMPARTILHAR ("Compartilhar")
+    ==================================================================== -->
+    <section id="view-share" class="view">
+      <div class="top-bar">
+        <button type="button" class="icon-back-btn" aria-label="Voltar para Início" onclick="switchView('home')">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+        <h2 class="top-bar-title">Compartilhar</h2>
+      </div>
+
+      <div id="share-feedback" class="status-banner" role="status" aria-live="polite"></div>
+
+      <div class="info-sections">
+        <div class="info-card">
+          <div class="guide-illustration" style="margin-top: 0;">
+            <svg viewBox="0 0 280 136" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustração de compartilhamento do Nodus Networking">
+              <rect x="24" y="16" width="66" height="104" rx="14" fill="var(--pink-soft-bg)" stroke="var(--purple-mid)" stroke-width="2"/>
+              <circle cx="57" cy="46" r="14" fill="var(--purple-mid)"/>
+              <text x="57" y="51" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="14" font-weight="800">N</text>
+              <rect x="38" y="70" width="38" height="7" rx="3.5" fill="var(--pink-avatar-bg)"/>
+              <rect x="43" y="82" width="28" height="6" rx="3" fill="var(--border-input)"/>
+
+              <path d="M96 68h88" stroke="var(--purple-light)" stroke-width="2.2" stroke-dasharray="4 4"/>
+              <circle cx="140" cy="68" r="20" fill="var(--pink-avatar-bg)" stroke="var(--purple-mid)" stroke-width="2"/>
+              <circle cx="147" cy="60" r="3" fill="var(--purple-mid)"/>
+              <circle cx="132" cy="68" r="3" fill="var(--purple-mid)"/>
+              <circle cx="147" cy="76" r="3" fill="var(--purple-mid)"/>
+              <path d="M135 66.5l9-5M135 69.5l9 5" stroke="var(--purple-mid)" stroke-width="1.8" stroke-linecap="round"/>
+
+              <rect x="190" y="16" width="66" height="104" rx="14" fill="var(--pink-soft-bg)" stroke="var(--purple-mid)" stroke-width="2"/>
+              <circle cx="223" cy="46" r="14" fill="var(--pink-avatar-bg)" stroke="var(--purple-mid)" stroke-width="1.8"/>
+              <path d="M217 46l4 4 8-8" stroke="var(--purple-mid)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="204" y="70" width="38" height="7" rx="3.5" fill="var(--pink-avatar-bg)"/>
+              <rect x="209" y="82" width="28" height="6" rx="3" fill="var(--border-input)"/>
+            </svg>
+          </div>
+          <div class="info-card-title">Convide sua rede para o Nodus</div>
+          <p class="info-card-text">
+            Compartilhe o link oficial em um toque pelo WhatsApp, menu do aparelho ou área de transferência.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <div style="font-size: 12.5px; font-weight: 700; color: var(--text-muted);">Link oficial do aplicativo</div>
+          <div id="share-app-url-display" class="share-box-field">https://nodusnetworking.com</div>
+
+          <button id="copy-share-btn" type="button" class="btn-pill-primary" style="margin-top: 14px;" onclick="handleCopyShareInfo()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="copy-share-btn-text">Copiar link oficial</span>
+          </button>
+        </div>
+
+        <button type="button" class="btn-whatsapp" onclick="handleShareWhatsApp()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+          </svg>
+          <span>Enviar pelo WhatsApp</span>
+        </button>
+
+        <button type="button" class="btn-pill-outline" onclick="handleShareApp()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          <span>Compartilhar via aparelho</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         7. TELA: PERFIL ("Perfil")
+    ==================================================================== -->
+    <section id="view-profile" class="view">
+      <h1 class="page-title" style="padding-right: 44px;">Perfil</h1>
+
+      <div id="profile-guest-bar" class="guest-notice-bar">
+        <span>Você está no modo visitante. Entre com uma conta para salvar alterações no perfil.</span>
+        <button type="button" class="guest-notice-cta" onclick="switchView('login')">Entrar</button>
+      </div>
+
+      <div id="my-profile-feedback" class="status-banner" role="status" aria-live="polite"></div>
+
+      <div class="soft-card profile-card-centered">
+        <div id="my-avatar-display" class="avatar-lg">MY</div>
+        <div id="my-name-display" class="profile-name">Myname</div>
+        <div id="my-instagram-row" class="profile-muted-line">
+          <button id="my-instagram-display" type="button" class="profile-handle-link hidden" onclick="openMyInstagram()">
+            <span></span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </button>
+          <span id="my-instagram-empty">Instagram não informado</span>
+        </div>
+        <div id="my-bio-display" class="profile-bio empty">Sem bio</div>
+      </div>
+
+      <div class="likes-row">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+        <span id="my-likes-count">0 curtidas</span>
+      </div>
+
+      <button type="button" class="btn-pill-primary" onclick="openEditProfile()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+        </svg>
+        <span>Editar Perfil</span>
+      </button>
+    </section>
+
+    <!-- ===================================================================
+         8. TELA: EDITAR PERFIL ("Editar Perfil") — ACESSÍVEL NO MODO VISITANTE
+    ==================================================================== -->
+    <section id="view-edit-profile" class="view">
+      <div class="top-bar">
+        <button type="button" class="icon-back-btn" aria-label="Fechar" onclick="switchView('profile')">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+        <h2 class="top-bar-title">Editar Perfil</h2>
+      </div>
+
+      <div id="edit-profile-feedback" class="status-banner" role="alert" aria-live="polite"></div>
+
+      <div class="avatar-edit-wrapper">
+        <div id="edit-avatar-preview" class="avatar-lg">MY</div>
+        <label for="edit-avatar-input" class="camera-badge-btn" title="Escolher foto">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+        </label>
+        <input id="edit-avatar-input" type="file" accept="image/*" class="hidden" onchange="handleAvatarSelected(event)" />
+      </div>
+
+      <form id="edit-profile-form" onsubmit="handleSaveProfile(event)">
+        <div class="form-group">
+          <label class="form-label" for="edit-name-input">Nome</label>
+          <input id="edit-name-input" class="form-input" type="text" placeholder="Seu nome" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-instagram-input">Instagram (@usuario ou link do perfil)</label>
+          <input id="edit-instagram-input" class="form-input" type="text" placeholder="@seuusuario ou https://www.instagram.com/seuusuario" />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 22px;">
+          <label class="form-label" for="edit-bio-input">Bio</label>
+          <textarea id="edit-bio-input" class="form-textarea" placeholder="Conte um pouco sobre você e seus projetos"></textarea>
+        </div>
+
+        <button id="save-profile-btn" type="submit" class="btn-pill-primary">Salvar</button>
+      </form>
+    </section>
+
+    <!-- ===================================================================
+         9. TELA: ENCONTRAR ("Encontrar")
+    ==================================================================== -->
+    <section id="view-search" class="view">
+      <h1 class="page-title" style="padding-right: 44px;">Encontrar</h1>
+
+      <button type="button" class="btn-pill-primary" onclick="handleSearchProfiles(true)">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </svg>
+        <span>Buscar</span>
+      </button>
+
+      <div id="search-list" class="cards-stack"></div>
+
+      <div id="search-empty" class="empty-state-box">
+        <div class="empty-state-title">Nenhum perfil encontrado</div>
+        <div class="empty-state-sub">Toque em Buscar para sortear até 5 perfis aleatórios.</div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         10. TELA: DETALHES DO PERFIL
+    ==================================================================== -->
+    <section id="view-profile-detail" class="view">
+      <div class="top-bar">
+        <button type="button" class="icon-back-btn" aria-label="Voltar" onclick="switchView('search')">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+        <h2 class="top-bar-title">Detalhes do perfil</h2>
+      </div>
+
+      <div id="detail-feedback" class="status-banner" role="alert" aria-live="polite"></div>
+
+      <div class="soft-card profile-card-centered">
+        <div id="detail-avatar" class="avatar-lg">MY</div>
+        <div id="detail-name" class="profile-name">Myname</div>
+        <div id="detail-instagram" class="profile-muted-line">Instagram não informado</div>
+        <div id="detail-bio" class="profile-bio empty">Sem bio</div>
+      </div>
+
+      <div class="likes-row">
+        <button id="detail-like-btn" type="button" class="like-toggle-btn" onclick="handleToggleLike()">
+          <svg id="detail-like-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span id="detail-like-text">Curtir</span>
+        </button>
+        <span id="detail-likes-count" class="likes-counter-muted">0 curtidas</span>
+      </div>
+
+      <button id="detail-invite-btn" type="button" class="btn-pill-primary" onclick="handleSendInvite()">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="8.5" cy="7" r="4"></circle>
+          <line x1="20" y1="8" x2="20" y2="14"></line>
+          <line x1="23" y1="11" x2="17" y2="11"></line>
+        </svg>
+        <span id="detail-invite-text">Convidar a conhecer seu perfil</span>
+      </button>
+    </section>
+
+    <!-- ===================================================================
+         11. TELA: CONVITES ("Convites") — APENAS CONVITES RECEBIDOS
+    ==================================================================== -->
+    <section id="view-invites" class="view">
+      <h1 class="page-title" style="padding-right: 44px;">Convites recebidos</h1>
+
+      <div id="invites-guest-bar" class="guest-notice-bar">
+        <span>Entre com uma conta para ver e gerenciar seus convites recebidos.</span>
+        <button type="button" class="guest-notice-cta" onclick="switchView('login')">Entrar</button>
+      </div>
+
+      <div id="invites-list" class="cards-stack" style="margin-top: 0;"></div>
+
+      <div id="invites-empty" class="empty-state-box" style="margin-top: 8px;">
+        <div class="empty-state-title">Nenhum convite recebido</div>
+        <div class="empty-state-sub">Os convites enviados para você aparecerão aqui.</div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         12. TELA: CONTA ("Conta") — TEMA CLARO/ESCURO E SESSÃO CONDICIONAL
+    ==================================================================== -->
+    <section id="view-account" class="view">
+      <div class="top-bar">
+        <button type="button" class="icon-back-btn" aria-label="Voltar" onclick="switchView('home')">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+        <h2 class="top-bar-title">Conta</h2>
+      </div>
+
+      <!-- Alternador de Modo Claro e Escuro -->
+      <div class="theme-switch-card">
+        <div>
+          <div class="theme-switch-title">Aparência do app</div>
+          <div id="theme-mode-label" class="theme-switch-sub">Modo claro ativo</div>
+        </div>
+        <div class="theme-segmented" role="group" aria-label="Alternar modo claro e escuro">
+          <button id="theme-btn-light" type="button" class="theme-seg-btn" onclick="setAppTheme('light')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <span>Claro</span>
+          </button>
+          <button id="theme-btn-dark" type="button" class="theme-seg-btn" onclick="setAppTheme('dark')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span>Escuro</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="soft-card" style="margin-bottom: 18px;">
+        <div style="font-size: 12.5px; color: var(--text-muted); font-weight: 700;">Status da sessão</div>
+        <div id="account-status-text" style="font-size: 15.5px; font-weight: 700; color: var(--text-dark); margin-top: 4px;">
+          Modo visitante (sem conta conectada)
+        </div>
+      </div>
+
+      <!-- Exibidos apenas quando o usuário não está autenticado (modo visitante) -->
+      <div id="guest-account-actions">
+        <button type="button" class="btn-pill-outline" style="margin-bottom: 12px;" onclick="switchView('login')">
+          Entrar com e-mail e senha
+        </button>
+
+        <button type="button" class="btn-pill-outline" style="margin-bottom: 12px;" onclick="switchView('signup')">
+          Criar uma conta gratuita
+        </button>
+      </div>
+
+      <button id="logout-btn" type="button" class="btn-pill-primary" onclick="handleLogout()">
+        Sair da conta
+      </button>
+    </section>
+
+    <!-- ===================================================================
+         13. BARRA DE NAVEGAÇÃO INFERIOR FIXA
+    ==================================================================== -->
+    <nav id="bottom-nav" aria-label="Navegação principal">
+      <button type="button" class="nav-item active" data-target="view-home" onclick="switchView('home')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span>Início</span>
+      </button>
+
+      <button type="button" class="nav-item" data-target="view-profile" onclick="switchView('profile')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span>Perfil</span>
+      </button>
+
+      <button type="button" class="nav-item" data-target="view-search" onclick="switchView('search')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <span>Encontrar</span>
+      </button>
+
+      <button type="button" class="nav-item" data-target="view-invites" onclick="switchView('invites')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+        </svg>
+        <span>Convites</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================
+         MODAL: CONTA NECESSÁRIA (DISPARADO APENAS AO SALVAR/CURTIR/CONVIDAR)
+    ==================================================================== -->
+    <div id="account-required-modal" class="overlay-backdrop" onclick="if (event.target === this) closeAccountRequiredModal();">
+      <div class="dialog-box" style="text-align: center;">
+        <div class="brand-circle" style="width: 58px; height: 58px; margin: 0 auto 12px;">
+          <svg class="brand-globe-svg" style="width: 42px; height: 42px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5"></circle>
+            <line x1="2.5" y1="12" x2="21.5" y2="12"></line>
+            <path d="M12 2.5a14.5 14.5 0 0 1 4 9.5 14.5 14.5 0 0 1-4 9.5 14.5 14.5 0 0 1-4-9.5 14.5 14.5 0 0 1 4-9.5z"></path>
+          </svg>
+          <span class="brand-logo-letter" style="font-size: 23px;">N</span>
+        </div>
+        <h3 style="font-size: 18px; font-weight: 800; color: var(--text-dark); margin-bottom: 8px;">
+          Você precisa ter uma conta
+        </h3>
+        <p id="account-required-message" style="font-size: 14px; color: var(--text-muted); line-height: 1.5; margin-bottom: 18px;">
+          Você precisa ter uma conta para fazer isso. Entre na sua conta ou crie uma gratuitamente.
+        </p>
+        <button type="button" class="btn-pill-primary" style="margin-bottom: 10px;" onclick="goToAuthFromModal('login')">
+          Entrar na conta
+        </button>
+        <button type="button" class="btn-pill-outline" style="margin-bottom: 8px;" onclick="goToAuthFromModal('signup')">
+          Criar conta grátis
+        </button>
+        <button type="button" class="text-link-center link-muted" onclick="closeAccountRequiredModal()">
+          Continuar navegando sem conta
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL DE RECUPERAÇÃO DE SENHA
+    ==================================================================== -->
+    <div id="forgot-modal" class="overlay-backdrop" onclick="if (event.target === this) closeForgotModal();">
+      <div class="dialog-box">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+          <h3 style="font-size: 18px; font-weight: 800; color: var(--text-dark);">Recuperar senha</h3>
+          <button type="button" class="icon-back-btn" onclick="closeForgotModal()">✕</button>
+        </div>
+        <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 14px;">
+          Digite seu e-mail para receber o link de redefinição.
+        </p>
+        <div id="forgot-feedback" class="status-banner" role="alert" aria-live="polite"></div>
+        <form onsubmit="handleForgotSubmit(event)">
+          <div class="form-group">
+            <input id="forgot-email" class="form-input" type="email" placeholder="seu@email.com" required />
+          </div>
+          <button id="forgot-submit-btn" type="submit" class="btn-pill-primary">Enviar link</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. TEMA CLARO / ESCURO, CLIENTE SUPABASE E PROTEÇÕES DE URL / POP-UPS
+    // =========================================================================
+    const SUPABASE_URL = 'https://trlyvfsibmjjzwavwukd.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_xndpSMpxzpPLDOTqT-nDEA_81szBWNI';
+    const AVATAR_BUCKET = 'avatars';
+    const OFFICIAL_APP_URL = 'https://nodusnetworking.com';
+    const STORAGE_PERSIST_KEY = 'nodus_networking_state_v5';
+    const THEME_STORAGE_KEY = 'nodus_theme_preference_v1';
+
+    function getCurrentTheme() {
+      const attr = document.documentElement.getAttribute('data-theme');
+      return attr === 'dark' ? 'dark' : 'light';
+    }
+
+    function syncThemeControlsUI() {
+      const current = getCurrentTheme();
+      const lightBtn = document.getElementById('theme-btn-light');
+      const darkBtn = document.getElementById('theme-btn-dark');
+      const labelEl = document.getElementById('theme-mode-label');
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      const moonIcon = document.getElementById('top-theme-icon-moon');
+      const sunIcon = document.getElementById('top-theme-icon-sun');
+      const topBtn = document.getElementById('top-theme-toggle-btn');
+
+      if (lightBtn) lightBtn.classList.toggle('active', current === 'light');
+      if (darkBtn) darkBtn.classList.toggle('active', current === 'dark');
+      if (labelEl) {
+        labelEl.textContent = current === 'dark' ? 'Modo escuro ativo' : 'Modo claro ativo';
+      }
+      if (metaTheme) {
+        metaTheme.setAttribute('content', current === 'dark' ? '#140b14' : '#9b1f8c');
+      }
+      // No modo claro mostra lua (para ir ao escuro); no modo escuro mostra sol (para ir ao claro)
+      if (moonIcon) moonIcon.classList.toggle('hidden', current === 'dark');
+      if (sunIcon) sunIcon.classList.toggle('hidden', current !== 'dark');
+      if (topBtn) {
+        const nextLabel = current === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro';
+        topBtn.setAttribute('aria-label', nextLabel);
+        topBtn.setAttribute('title', nextLabel);
+      }
+    }
+
+    function setAppTheme(mode) {
+      const nextTheme = mode === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', nextTheme);
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+      } catch (_) {}
+      syncThemeControlsUI();
+    }
+
+    function toggleAppTheme() {
+      const next = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+      setAppTheme(next);
+    }
+
+    let supabaseClient = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: false
+          }
+        });
+      }
+    } catch (initErr) {
+      console.error('Falha ao inicializar cliente Supabase:', initErr);
+    }
+
+    // Perfis de apoio caso a consulta ao Supabase não retorne linhas
+    const FALLBACK_PROFILES = [
+      {
+        id: 'fallback-perfil-1',
+        name: 'Camila Rocha',
+        instagram: 'camilarocha.design',
+        bio: 'Product Designer focada em experiências digitais simples e humanas.',
+        avatarUrl: '',
+        likesCount: 14
+      },
+      {
+        id: 'fallback-perfil-2',
+        name: 'Lucas Andrade',
+        instagram: 'lucasandrade.dev',
+        bio: 'Desenvolvedor web e criador de comunidades de tecnologia.',
+        avatarUrl: '',
+        likesCount: 9
+      },
+      {
+        id: 'fallback-perfil-3',
+        name: 'Marina Costa',
+        instagram: 'marinacosta.mkt',
+        bio: 'Estrategista de marcas, parcerias e networking de negócios.',
+        avatarUrl: '',
+        likesCount: 21
+      },
+      {
+        id: 'fallback-perfil-4',
+        name: 'Rafael Monteiro',
+        instagram: 'rafaelmonteiro.co',
+        bio: 'Empreendedor digital conectando founders e criadores.',
+        avatarUrl: '',
+        likesCount: 7
+      },
+      {
+        id: 'fallback-perfil-5',
+        name: 'Beatriz Almeida',
+        instagram: 'beatrizalmeida.studio',
+        bio: 'Direção criativa, identidade visual e projetos colaborativos.',
+        avatarUrl: '',
+        likesCount: 18
+      },
+      {
+        id: 'fallback-perfil-6',
+        name: 'Thiago Martins',
+        instagram: 'thiagomartins.prod',
+        bio: 'Gestão de produto, crescimento de comunidades e eventos.',
+        avatarUrl: '',
+        likesCount: 11
+      }
+    ];
+
+    /**
+     * Formata a contagem de curtidas no singular ("1 curtida") ou plural ("X curtidas").
+     */
+    function formatLikesLabel(count) {
+      const safeNum = Math.max(0, Number(count) || 0);
+      return safeNum === 1 ? '1 curtida' : `${safeNum} curtidas`;
+    }
+
+    /**
+     * Valida e retorna apenas URLs externas http: ou https: seguras (bloqueia blob:, data:, javascript:, scf.usercontent.goog).
+     */
+    function sanitizeExternalHttpUrl(rawUrl) {
+      const value = String(rawUrl || '').trim();
+      if (!value) return '';
+      if (/^(blob:|data:|javascript:|about:|file:)/i.test(value)) {
+        return OFFICIAL_APP_URL;
+      }
+      if (/scf\.usercontent\.goog/i.test(value)) {
+        return OFFICIAL_APP_URL;
+      }
+      try {
+        const parsed = new URL(value);
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+          return parsed.href;
+        }
+      } catch (_) {}
+      return '';
+    }
+
+    /**
+     * Sanitiza URLs de mídia (permite https:// e data:image/*; bloqueia blob: e scf.usercontent.goog).
+     */
+    function sanitizeMediaUrl(rawUrl) {
+      const value = String(rawUrl || '').trim();
+      if (!value) return '';
+      if (/^blob:/i.test(value) || /^javascript:/i.test(value) || /scf\.usercontent\.goog/i.test(value)) {
+        return '';
+      }
+      if (/^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,/i.test(value)) {
+        return value;
+      }
+      const safe = sanitizeExternalHttpUrl(value);
+      return safe === OFFICIAL_APP_URL && !value.includes('nodusnetworking.com') ? '' : safe;
+    }
+
+    /**
+     * Interpreta @usuario ou link do Instagram e retorna handle (@usuario), username e url (https://www.instagram.com/<usuario>).
+     */
+    function parseInstagramInput(rawInput) {
+      const clean = String(rawInput || '').trim();
+      if (!clean) {
+        return { handle: '', username: '', url: '' };
+      }
+
+      let username = '';
+      if (/^https?:\/\//i.test(clean) || /instagram\.com/i.test(clean)) {
+        const withProtocol = /^https?:\/\//i.test(clean) ? clean : `https://${clean}`;
+        try {
+          const parsed = new URL(withProtocol);
+          if (/instagram\.com$/i.test(parsed.hostname)) {
+            const segments = parsed.pathname.split('/').filter(Boolean);
+            if (segments.length > 0) {
+              username = segments[0].replace(/^@+/, '').trim();
+            }
+          }
+        } catch (_) {}
+      } else {
+        username = clean.replace(/^@+/, '').split('/')[0].split('?')[0].trim();
+      }
+
+      username = username.replace(/[^a-zA-Z0-9._]/g, '');
+      if (!username) {
+        return { handle: '', username: '', url: '' };
+      }
+
+      return {
+        handle: `@${username}`,
+        username,
+        url: `https://www.instagram.com/${username}`
+      };
+    }
+
+    /**
+     * Abre links externos HTTP/HTTPS em nova aba com segurança (noopener,noreferrer) e sem navegação blob:.
+     */
+    function openExternalLinkSafely(rawUrl) {
+      const safeUrl = sanitizeExternalHttpUrl(rawUrl);
+      if (!safeUrl) {
+        showToast('Link externo inválido ou bloqueado');
+        return;
+      }
+      const win = window.open(safeUrl, '_blank', 'noopener,noreferrer');
+      if (win) {
+        try { win.opener = null; } catch (_) {}
+      }
+    }
+
+    /**
+     * Retorna sempre a URL oficial https://nodusnetworking.com evitando qualquer blob: ou scf.usercontent.goog.
+     */
+    function getPublicAppUrl() {
+      const rawHref = String(window.location.href || '').trim();
+      if (
+        !rawHref ||
+        rawHref.startsWith('blob:') ||
+        /^about:/i.test(rawHref) ||
+        /^data:/i.test(rawHref) ||
+        rawHref.includes('scf.usercontent.goog')
+      ) {
+        return OFFICIAL_APP_URL;
+      }
+      return OFFICIAL_APP_URL;
+    }
+
+    /**
+     * Algoritmo Fisher-Yates para embaralhar arrays aleatoriamente sem mutar o array original.
+     */
+    function shuffleFisherYates(list) {
+      const arr = Array.isArray(list) ? list.slice() : [];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
+    }
+
+    // Intercepta e bloqueia qualquer abertura ou navegação para URLs blob: ou scf.usercontent.goog
+    (function installPopupAndBlobGuards() {
+      const nativeOpen = window.open.bind(window);
+      window.open = function guardedOpen(url, target, features) {
+        const raw = String(url || '').trim();
+        if (!raw || /^blob:/i.test(raw) || /^javascript:/i.test(raw) || /scf\.usercontent\.goog/i.test(raw)) {
+          return nativeOpen(OFFICIAL_APP_URL, target || '_blank', 'noopener,noreferrer');
+        }
+        const safeUrl = sanitizeExternalHttpUrl(raw) || OFFICIAL_APP_URL;
+        const safeFeatures = 'noopener,noreferrer' + (features ? `,${features}` : '');
+        return nativeOpen(safeUrl, target || '_blank', safeFeatures);
+      };
+
+      document.addEventListener('click', (ev) => {
+        const link = ev.target && ev.target.closest ? ev.target.closest('a') : null;
+        if (!link) return;
+        const href = String(link.getAttribute('href') || '').trim();
+        if (!href || href === '#' || /^blob:/i.test(href) || /^javascript:/i.test(href) || /scf\.usercontent\.goog/i.test(href)) {
+          ev.preventDefault();
+          if (/^blob:/i.test(href) || /scf\.usercontent\.goog/i.test(href)) {
+            link.setAttribute('href', OFFICIAL_APP_URL);
+          }
+        }
+      }, true);
+    })();
+
+    // =========================================================================
+    // 2. CAMADA DE DADOS CENTRALIZADA NO SUPABASE E CONTROLE DE MODO VISITANTE
+    // =========================================================================
+    let activeDetailProfileId = null;
+    let activeDetailProfileSnapshot = null;
+    let draftAvatarDataUrl = '';
+    let isNavigating = false;
+    let cachedSearchSelection = [];
+    let hasInitialSearchSelection = false;
+
+    window.NodusDB = {
+      session: {
+        isAuthenticated: false,
+        isGuest: false,
+        userId: null,
+        email: ''
+      },
+      myProfile: {
+        id: null,
+        name: 'Myname',
+        instagram: '',
+        bio: '',
+        avatarUrl: '',
+        updatedAt: '',
+        createdAt: '',
+        likesCount: 0
+      },
+      likedIds: [],
+      likeCountsMap: {},
+      invitedIds: [],
+      receivedInvites: [],
+      pendingAvatarFile: null,
+
+      savePersistedState() {
+        if (!this.session.isAuthenticated || !this.session.userId) return;
+        try {
+          const payload = {
+            userId: this.session.userId,
+            myProfile: this.myProfile,
+            likedIds: this.likedIds,
+            likeCountsMap: this.likeCountsMap,
+            invitedIds: this.invitedIds,
+            receivedInvites: this.receivedInvites
+          };
+          window.localStorage.setItem(STORAGE_PERSIST_KEY, JSON.stringify(payload));
+        } catch (_) {}
+      },
+
+      loadPersistedState(expectedUserId = null) {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_PERSIST_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return;
+          if (expectedUserId && parsed.userId && parsed.userId !== expectedUserId) return;
+
+          if (parsed.myProfile && typeof parsed.myProfile === 'object') {
+            this.myProfile = {
+              ...this.myProfile,
+              ...parsed.myProfile,
+              avatarUrl: sanitizeMediaUrl(parsed.myProfile.avatarUrl || ''),
+              likesCount: Math.max(0, Number(parsed.myProfile.likesCount) || 0)
+            };
+          }
+          if (Array.isArray(parsed.likedIds)) {
+            this.likedIds = parsed.likedIds.filter(Boolean);
+          }
+          if (parsed.likeCountsMap && typeof parsed.likeCountsMap === 'object') {
+            this.likeCountsMap = { ...parsed.likeCountsMap };
+          }
+          if (Array.isArray(parsed.invitedIds)) {
+            this.invitedIds = parsed.invitedIds.filter(Boolean);
+          }
+          if (Array.isArray(parsed.receivedInvites)) {
+            this.receivedInvites = parsed.receivedInvites.filter(
+              (inv) => inv && inv.senderId && inv.senderId !== expectedUserId
+            );
+          }
+        } catch (_) {}
+      },
+
+      enterGuestSession() {
+        this.session = {
+          isAuthenticated: false,
+          isGuest: true,
+          userId: null,
+          email: ''
+        };
+        this.myProfile = {
+          id: null,
+          name: 'Visitante',
+          instagram: '',
+          bio: '',
+          avatarUrl: '',
+          updatedAt: '',
+          createdAt: '',
+          likesCount: 0
+        };
+        this.likedIds = [];
+        this.invitedIds = [];
+        this.receivedInvites = [];
+        this.pendingAvatarFile = null;
+      },
+
+      resetLocalState() {
+        this.session = {
+          isAuthenticated: false,
+          isGuest: false,
+          userId: null,
+          email: ''
+        };
+        this.myProfile = {
+          id: null,
+          name: 'Myname',
+          instagram: '',
+          bio: '',
+          avatarUrl: '',
+          updatedAt: '',
+          createdAt: '',
+          likesCount: 0
+        };
+        this.likedIds = [];
+        this.likeCountsMap = {};
+        this.invitedIds = [];
+        this.receivedInvites = [];
+        this.pendingAvatarFile = null;
+        cachedSearchSelection = [];
+        hasInitialSearchSelection = false;
+        try {
+          window.localStorage.removeItem(STORAGE_PERSIST_KEY);
+        } catch (_) {}
+      },
+
+      async hydrateSession(authSession) {
+        if (!authSession || !authSession.user) {
+          return null;
+        }
+
+        const user = authSession.user;
+        this.session = {
+          isAuthenticated: true,
+          isGuest: false,
+          userId: user.id,
+          email: user.email || ''
+        };
+
+        this.loadPersistedState(user.id);
+        await this.ensureProfileExists(user);
+        await this.getMyProfile();
+        await this.loadUserInteractions(user.id);
+        this.savePersistedState();
+        return this.session;
+      },
+
+      async ensureProfileExists(user) {
+        if (!supabaseClient || !user || !user.id) return null;
+
+        try {
+          const { data: existing, error: selectErr } = await supabaseClient
+            .from('profiles')
+            .select('id, nome, instagram, bio, avatar_url, updated_at, created_at')
+            .eq('id', user.id)
+            .maybeSingle();
+
+          if (!selectErr && existing) {
+            return existing;
+          }
+
+          const metaName =
+            (user.user_metadata && (user.user_metadata.nome || user.user_metadata.name || user.user_metadata.full_name)) ||
+            '';
+
+          const { data: inserted, error: insertErr } = await supabaseClient
+            .from('profiles')
+            .upsert(
+              {
+                id: user.id,
+                nome: String(metaName || '').trim(),
+                instagram: '',
+                bio: '',
+                avatar_url: ''
+              },
+              { onConflict: 'id' }
+            )
+            .select('id, nome, instagram, bio, avatar_url, updated_at, created_at')
+            .maybeSingle();
+
+          if (insertErr) {
+            console.warn('Aviso ao garantir perfil em public.profiles:', insertErr.message);
+          }
+          return inserted || null;
+        } catch (err) {
+          console.warn('Erro em ensureProfileExists:', err);
+          return null;
+        }
+      },
+
+      mapProfileRow(row) {
+        if (!row) {
+          return {
+            id: null,
+            name: '',
+            instagram: '',
+            bio: '',
+            avatarUrl: '',
+            updatedAt: '',
+            createdAt: '',
+            likesCount: 0
+          };
+        }
+        const mappedCount = Math.max(0, Number(row.likes_count ?? row.curtidas ?? 0) || 0);
+        return {
+          id: row.id,
+          name: row.nome ?? '',
+          instagram: row.instagram ?? '',
+          bio: row.bio ?? '',
+          avatarUrl: sanitizeMediaUrl(row.avatar_url || ''),
+          updatedAt: row.updated_at || '',
+          createdAt: row.created_at || '',
+          likesCount: mappedCount
+        };
+      },
+
+      async getMyProfile() {
+        if (!this.session.isAuthenticated || !this.session.userId || !supabaseClient) {
+          return this.myProfile;
+        }
+
+        try {
+          const { data, error } = await supabaseClient
+            .from('profiles')
+            .select('id, nome, instagram, bio, avatar_url, updated_at, created_at')
+            .eq('id', this.session.userId)
+            .maybeSingle();
+
+          if (error) {
+            throw new Error(error.message || 'Erro ao carregar seu perfil no Supabase');
+          }
+
+          if (data) {
+            const mapped = this.mapProfileRow(data);
+            const likesCount = await this.getLikesCountForProfile(this.session.userId, mapped.likesCount);
+            this.myProfile = {
+              ...mapped,
+              likesCount
+            };
+            this.likeCountsMap[this.session.userId] = likesCount;
+            this.savePersistedState();
+          } else {
+            await this.ensureProfileExists({ id: this.session.userId, email: this.session.email });
+          }
+          return this.myProfile;
+        } catch (err) {
+          console.error('Erro em getMyProfile:', err);
+          return this.myProfile;
+        }
+      },
+
+      async getLikesCountForProfile(profileId, fallbackCount = 0) {
+        const baseFallback = Math.max(0, Number(fallbackCount) || 0);
+        if (!profileId || !supabaseClient) return baseFallback;
+
+        try {
+          const { count, error } = await supabaseClient
+            .from('profile_likes')
+            .select('id', { count: 'exact', head: true })
+            .eq('liked_id', profileId);
+
+          if (!error && typeof count === 'number') {
+            const safeDbCount = Math.max(0, count);
+            this.likeCountsMap[profileId] = safeDbCount;
+            this.savePersistedState();
+            return safeDbCount;
+          }
+          return baseFallback;
+        } catch (_) {
+          return baseFallback;
+        }
+      },
+
+      async loadUserInteractions(userId) {
+        if (!supabaseClient || !userId) {
+          return;
+        }
+
+        try {
+          const [likesRes, receivedRes, sentRes] = await Promise.all([
+            supabaseClient
+              .from('profile_likes')
+              .select('liked_id')
+              .eq('liker_id', userId),
+            supabaseClient
+              .from('invites')
+              .select('id, sender_id, receiver_id, created_at')
+              .eq('receiver_id', userId)
+              .order('created_at', { ascending: false }),
+            supabaseClient
+              .from('invites')
+              .select('receiver_id')
+              .eq('sender_id', userId)
+          ]);
+
+          if (!likesRes.error && Array.isArray(likesRes.data)) {
+            this.likedIds = likesRes.data.map((r) => r.liked_id).filter(Boolean);
+          }
+
+          if (!sentRes.error && Array.isArray(sentRes.data)) {
+            this.invitedIds = sentRes.data.map((r) => r.receiver_id).filter(Boolean);
+          }
+
+          const senderIds = new Set();
+          if (!receivedRes.error && Array.isArray(receivedRes.data)) {
+            receivedRes.data.forEach((r) => {
+              if (r.sender_id && r.sender_id !== userId) senderIds.add(r.sender_id);
+            });
+          }
+
+          let profilesById = {};
+          if (senderIds.size > 0) {
+            const { data: profRows } = await supabaseClient
+              .from('profiles')
+              .select('id, nome, avatar_url')
+              .in('id', Array.from(senderIds));
+
+            if (Array.isArray(profRows)) {
+              profRows.forEach((p) => {
+                profilesById[p.id] = {
+                  name: p.nome || 'Membro Nodus',
+                  avatarUrl: sanitizeMediaUrl(p.avatar_url || '')
+                };
+              });
+            }
+          }
+
+          if (!receivedRes.error && Array.isArray(receivedRes.data)) {
+            this.receivedInvites = receivedRes.data
+              .filter((row) => row.sender_id && row.sender_id !== userId)
+              .map((row) => ({
+                id: row.id,
+                senderId: row.sender_id,
+                receiverId: row.receiver_id,
+                senderName: (profilesById[row.sender_id] && profilesById[row.sender_id].name) || 'Membro Nodus',
+                senderAvatarUrl: (profilesById[row.sender_id] && profilesById[row.sender_id].avatarUrl) || ''
+              }));
+          }
+
+          this.savePersistedState();
+        } catch (err) {
+          console.warn('Erro ao carregar interações no Supabase:', err);
+        }
+      },
+
+      async uploadAvatarIfNeeded(userId) {
+        if (!this.pendingAvatarFile || !supabaseClient || !userId) {
+          return { url: null, warning: '' };
+        }
+
+        const file = this.pendingAvatarFile;
+        const rawExt = (file.name && file.name.split('.').pop()) || 'jpg';
+        const ext = rawExt.toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+        const filePath = `${userId}/avatar.${ext}`;
+
+        try {
+          const { error: uploadErr } = await supabaseClient.storage
+            .from(AVATAR_BUCKET)
+            .upload(filePath, file, {
+              cacheControl: '3600',
+              upsert: true,
+              contentType: file.type || 'image/jpeg'
+            });
+
+          if (uploadErr) {
+            return {
+              url: null,
+              warning: `Foto não enviada ao storage (${uploadErr.message}). Verifique o bucket '${AVATAR_BUCKET}'.`
+            };
+          }
+
+          const { data: urlData } = supabaseClient.storage
+            .from(AVATAR_BUCKET)
+            .getPublicUrl(filePath);
+
+          this.pendingAvatarFile = null;
+          const publicUrl = urlData && urlData.publicUrl ? `${urlData.publicUrl}?t=${Date.now()}` : '';
+          return { url: sanitizeMediaUrl(publicUrl), warning: '' };
+        } catch (err) {
+          return {
+            url: null,
+            warning: `Falha no envio da foto: ${(err && err.message) || 'erro inesperado'}.`
+          };
+        }
+      },
+
+      async updateMyProfile(payload) {
+        if (!this.session.isAuthenticated || !this.session.userId || !supabaseClient) {
+          throw new Error('Você precisa ter uma conta para salvar as alterações no perfil.');
+        }
+
+        const cleanName = String(payload.name || '').trim();
+        const cleanInstagram = String(payload.instagram || '').trim();
+        const cleanBio = String(payload.bio || '').trim();
+
+        let finalAvatarUrl = sanitizeMediaUrl(payload.avatarUrl || this.myProfile.avatarUrl || '');
+        let avatarWarning = '';
+
+        if (this.pendingAvatarFile) {
+          const uploadRes = await this.uploadAvatarIfNeeded(this.session.userId);
+          if (uploadRes.url) {
+            finalAvatarUrl = uploadRes.url;
+          }
+          if (uploadRes.warning) {
+            avatarWarning = uploadRes.warning;
+          }
+        }
+
+        const updates = {
+          id: this.session.userId,
+          nome: cleanName,
+          instagram: cleanInstagram,
+          bio: cleanBio,
+          avatar_url: finalAvatarUrl
+        };
+
+        const { data, error } = await supabaseClient
+          .from('profiles')
+          .upsert(updates, { onConflict: 'id' })
+          .select('id, nome, instagram, bio, avatar_url, updated_at, created_at')
+          .single();
+
+        if (error) {
+          throw new Error(error.message || 'Não foi possível salvar o perfil no Supabase');
+        }
+
+        const mapped = this.mapProfileRow(data);
+        const likesCount = await this.getLikesCountForProfile(this.session.userId, mapped.likesCount);
+        this.myProfile = {
+          ...mapped,
+          avatarUrl: mapped.avatarUrl || finalAvatarUrl,
+          likesCount
+        };
+        this.savePersistedState();
+
+        return { profile: this.myProfile, warning: avatarWarning };
+      },
+
+      async searchProfiles() {
+        let fetched = [];
+
+        if (supabaseClient) {
+          try {
+            let query = supabaseClient
+              .from('profiles')
+              .select('id, nome, instagram, bio, avatar_url, updated_at, created_at')
+              .order('nome', { ascending: true })
+              .limit(50);
+
+            if (this.session && this.session.userId) {
+              query = query.neq('id', this.session.userId);
+            }
+
+            const { data, error } = await query;
+            if (!error && Array.isArray(data) && data.length > 0) {
+              fetched = data.map((row) => this.mapProfileRow(row));
+            }
+          } catch (err) {
+            console.warn('Erro ao consultar perfis no Supabase:', err);
+          }
+        }
+
+        if (!fetched.length) {
+          fetched = FALLBACK_PROFILES.map((p) => ({ ...p }));
+        }
+
+        if (this.session && this.session.userId) {
+          fetched = fetched.filter((p) => p.id !== this.session.userId);
+        }
+
+        return fetched;
+      },
+
+      async getProfileById(profileId) {
+        if (!profileId) return null;
+        if (this.session && this.session.userId && profileId === this.session.userId) {
+          return await this.getMyProfile();
+        }
+
+        const cachedMatch = cachedSearchSelection.find((p) => p.id === profileId);
+        const fallbackMatch = FALLBACK_PROFILES.find((p) => p.id === profileId) || null;
+        const baseCandidate = cachedMatch || fallbackMatch;
+
+        if (!supabaseClient) {
+          if (!baseCandidate) return null;
+          const likesCount = await this.getLikesCountForProfile(profileId, baseCandidate.likesCount);
+          return { ...baseCandidate, likesCount };
+        }
+
+        try {
+          const { data, error } = await supabaseClient
+            .from('profiles')
+            .select('id, nome, instagram, bio, avatar_url, updated_at, created_at')
+            .eq('id', profileId)
+            .maybeSingle();
+
+          if (error || !data) {
+            if (!baseCandidate) return null;
+            const likesCount = await this.getLikesCountForProfile(profileId, baseCandidate.likesCount);
+            return { ...baseCandidate, likesCount };
+          }
+
+          const mapped = this.mapProfileRow(data);
+          mapped.likesCount = await this.getLikesCountForProfile(
+            profileId,
+            baseCandidate?.likesCount ?? mapped.likesCount
+          );
+          return mapped;
+        } catch (err) {
+          console.error('Erro em getProfileById:', err);
+          if (!baseCandidate) return null;
+          const likesCount = await this.getLikesCountForProfile(profileId, baseCandidate.likesCount);
+          return { ...baseCandidate, likesCount };
+        }
+      },
+
+      /**
+       * Alterna curtida vinculada à conta autenticada no Supabase e re-lê a contagem do banco.
+       */
+      async toggleLike(targetProfileId) {
+        if (!targetProfileId) return null;
+
+        if (!this.session || !this.session.isAuthenticated || !this.session.userId || !supabaseClient) {
+          throw new Error('Você precisa ter uma conta para curtir perfis.');
+        }
+
+        if (this.session.userId === targetProfileId) {
+          throw new Error('Você não pode curtir o próprio perfil');
+        }
+
+        const likerId = this.session.userId;
+        const isCurrentlyLiked = this.likedIds.includes(targetProfileId);
+        const nextLiked = !isCurrentlyLiked;
+
+        if (nextLiked) {
+          const { error: insErr } = await supabaseClient
+            .from('profile_likes')
+            .insert({ liker_id: likerId, liked_id: targetProfileId });
+
+          if (insErr && insErr.code !== '23505') {
+            throw new Error(insErr.message || 'Não foi possível salvar a curtida no Supabase');
+          }
+          if (!this.likedIds.includes(targetProfileId)) {
+            this.likedIds.push(targetProfileId);
+          }
+        } else {
+          const { error: delErr } = await supabaseClient
+            .from('profile_likes')
+            .delete()
+            .eq('liker_id', likerId)
+            .eq('liked_id', targetProfileId);
+
+          if (delErr) {
+            throw new Error(delErr.message || 'Não foi possível remover a curtida no Supabase');
+          }
+          this.likedIds = this.likedIds.filter((id) => id !== targetProfileId);
+        }
+
+        const { count, error: countErr } = await supabaseClient
+          .from('profile_likes')
+          .select('id', { count: 'exact', head: true })
+          .eq('liked_id', targetProfileId);
+
+        let nextCount = Math.max(0, Number(this.likeCountsMap[targetProfileId]) || 0);
+        if (!countErr && typeof count === 'number') {
+          nextCount = Math.max(0, count);
+        } else {
+          nextCount = nextLiked ? nextCount + 1 : Math.max(0, nextCount - 1);
+        }
+
+        this.likeCountsMap[targetProfileId] = nextCount;
+        this.savePersistedState();
+
+        cachedSearchSelection = cachedSearchSelection.map((item) =>
+          item.id === targetProfileId ? { ...item, likesCount: nextCount } : item
+        );
+
+        return { liked: nextLiked, likesCount: nextCount };
+      },
+
+      /**
+       * Envia convite ao perfil alvo no Supabase sem adicionar à caixa de Convites recebidos do próprio usuário.
+       */
+      async sendInvite(receiverId) {
+        if (!receiverId) return false;
+
+        if (!this.session || !this.session.isAuthenticated || !this.session.userId || !supabaseClient) {
+          throw new Error('Você precisa ter uma conta para convidar alguém a conhecer seu perfil.');
+        }
+
+        if (this.session.userId === receiverId) {
+          throw new Error('Você não pode enviar convite para o seu próprio perfil');
+        }
+
+        if (this.invitedIds.includes(receiverId)) {
+          showToast('Convite já enviado');
+          return false;
+        }
+
+        const senderId = this.session.userId;
+        const { error } = await supabaseClient
+          .from('invites')
+          .insert({
+            sender_id: senderId,
+            receiver_id: receiverId
+          });
+
+        if (error) {
+          if (error.code === '23505') {
+            if (!this.invitedIds.includes(receiverId)) {
+              this.invitedIds.push(receiverId);
+            }
+            this.savePersistedState();
+            showToast('Convite já enviado');
+            return false;
+          }
+          throw new Error(error.message || 'Não foi possível enviar o convite no Supabase');
+        }
+
+        if (!this.invitedIds.includes(receiverId)) {
+          this.invitedIds.push(receiverId);
+        }
+
+        this.receivedInvites = this.receivedInvites.filter(
+          (item) => item && item.senderId && item.senderId !== this.session.userId
+        );
+        this.savePersistedState();
+        return true;
+      },
+
+      async getReceivedInvites() {
+        if (!this.session || !this.session.isAuthenticated || !this.session.userId) {
+          return [];
+        }
+        const currentUserId = this.session.userId;
+        return this.receivedInvites
+          .filter((inv) => inv && inv.senderId && inv.senderId !== currentUserId)
+          .slice();
+      },
+
+      async deleteInvite(inviteId) {
+        if (!inviteId) return false;
+
+        if (!this.session || !this.session.isAuthenticated) {
+          throw new Error('Você precisa ter uma conta para gerenciar convites.');
+        }
+
+        if (supabaseClient) {
+          const { error } = await supabaseClient
+            .from('invites')
+            .delete()
+            .eq('id', inviteId);
+
+          if (error) {
+            throw new Error(error.message || 'Não foi possível remover o convite no Supabase');
+          }
+        }
+
+        this.receivedInvites = this.receivedInvites.filter((item) => item.id !== inviteId);
+        this.savePersistedState();
+        return true;
+      }
+    };
+
+    // =========================================================================
+    // 3. MODO VISITANTE, MODAL DE CONTA NECESSÁRIA E NAVEGAÇÃO SPA
+    // =========================================================================
+    function isUserAuthenticated() {
+      return Boolean(
+        window.NodusDB &&
+        window.NodusDB.session &&
+        window.NodusDB.session.isAuthenticated &&
+        window.NodusDB.session.userId
+      );
+    }
+
+    function openAccountRequiredModal(customMessage) {
+      const msgEl = document.getElementById('account-required-message');
+      if (msgEl) {
+        msgEl.textContent =
+          customMessage ||
+          'Você precisa ter uma conta para fazer isso. Entre na sua conta ou crie uma gratuitamente.';
+      }
+      const modal = document.getElementById('account-required-modal');
+      if (modal) {
+        modal.classList.add('open');
+      }
+    }
+
+    function closeAccountRequiredModal() {
+      const modal = document.getElementById('account-required-modal');
+      if (modal) {
+        modal.classList.remove('open');
+      }
+    }
+
+    async function goToAuthFromModal(targetView = 'login') {
+      closeAccountRequiredModal();
+      await switchView(targetView);
+    }
+
+    /**
+     * Inicia o modo visitante ("Entrar sem uma conta") e abre a tela Início.
+     */
+    async function enterGuestMode() {
+      window.NodusDB.enterGuestSession();
+      showToast('Entrando no modo visitante');
+      await switchView('home');
+    }
+
+    function syncGuestNoticeBars() {
+      const isGuest = !isUserAuthenticated();
+      ['home-guest-bar', 'profile-guest-bar', 'invites-guest-bar'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.toggle('visible', isGuest);
+        }
+      });
+    }
+
+    function setBannerMessage(elementId, message, type = 'error') {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      if (!message) {
+        el.textContent = '';
+        el.className = 'status-banner';
+        return;
+      }
+      el.textContent = String(message);
+      el.className = `status-banner visible ${type}`;
+    }
+
+    function setButtonLoading(buttonId, isLoading, loadingText, idleText) {
+      const btn = document.getElementById(buttonId);
+      if (!btn) return;
+      btn.disabled = Boolean(isLoading);
+      btn.textContent = isLoading ? loadingText : idleText;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2500);
+    }
+
+    /**
+     * Copia texto para a área de transferência com fallback para iFrames restritos.
+     */
+    async function copyTextWithFallback(textToCopy) {
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(textToCopy);
+          return true;
+        }
+      } catch (_) {}
+
+      try {
+        const tempArea = document.createElement('textarea');
+        tempArea.value = textToCopy;
+        tempArea.setAttribute('readonly', '');
+        tempArea.style.position = 'fixed';
+        tempArea.style.opacity = '0';
+        tempArea.style.left = '-9999px';
+        document.body.appendChild(tempArea);
+        tempArea.focus();
+        tempArea.select();
+        const copied = document.execCommand('copy');
+        document.body.removeChild(tempArea);
+        return Boolean(copied);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getInitials(name) {
+      const clean = (name || '').trim();
+      if (!clean) return 'MY';
+      const parts = clean.split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function buildAvatarContent(avatarUrl, name) {
+      const safeSrc = sanitizeMediaUrl(avatarUrl);
+      const initials = escapeHtml(getInitials(name));
+      if (safeSrc) {
+        return `<img src="${escapeHtml(safeSrc)}" alt="${escapeHtml(name || 'Avatar')}" onerror="this.style.display='none';this.parentElement.textContent='${initials}';" />`;
+      }
+      return initials;
+    }
+
+    function updateAccountStatusUI() {
+      syncThemeControlsUI();
+      const statusEl = document.getElementById('account-status-text');
+      const logoutBtn = document.getElementById('logout-btn');
+      const guestActions = document.getElementById('guest-account-actions');
+      const s = window.NodusDB.session;
+      const isAuth = Boolean(s && s.isAuthenticated);
+
+      if (statusEl) {
+        if (isAuth) {
+          statusEl.textContent = s.email ? `Conectado como ${s.email}` : 'Conta autenticada';
+        } else {
+          statusEl.textContent = 'Modo visitante — entre com uma conta para salvar edições, curtir ou convidar';
+        }
+      }
+      if (guestActions) {
+        guestActions.classList.toggle('hidden', isAuth);
+      }
+      if (logoutBtn) {
+        logoutBtn.textContent = isAuth ? 'Sair da conta' : 'Voltar para tela de login';
+      }
+    }
+
+    /**
+     * Alterna internamente entre as telas da aplicação sem recarregar ou navegar para blob:.
+     */
+    async function switchView(viewNameOrId) {
+      const raw = String(viewNameOrId || '').trim();
+      if (!raw) return;
+      const normalized = raw === 'discover' ? 'search' : raw;
+      const targetId = normalized.startsWith('view-') ? normalized : `view-${normalized}`;
+      return await navigateTo(targetId);
+    }
+
+    async function navigateTo(viewId) {
+      if (isNavigating) return;
+      isNavigating = true;
+
+      try {
+        setBannerMessage('login-feedback', '');
+        setBannerMessage('signup-feedback', '');
+        setBannerMessage('home-feedback', '');
+        setBannerMessage('share-feedback', '');
+        setBannerMessage('my-profile-feedback', '');
+        setBannerMessage('detail-feedback', '');
+
+        const views = document.querySelectorAll('.view');
+        views.forEach((v) => v.classList.remove('active'));
+
+        const targetView = document.getElementById(viewId) || document.getElementById('view-login');
+        if (targetView) {
+          targetView.classList.add('active');
+        }
+
+        const bottomNav = document.getElementById('bottom-nav');
+        const hideNavViews = [
+          'view-login',
+          'view-signup',
+          'view-edit-profile',
+          'view-about',
+          'view-download',
+          'view-share'
+        ];
+        const shouldShowNav = !hideNavViews.includes(targetView.id);
+
+        if (bottomNav) {
+          bottomNav.classList.toggle('visible', shouldShowNav);
+        }
+
+        document.querySelectorAll('#bottom-nav .nav-item').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-target') === targetView.id);
+        });
+
+        syncGuestNoticeBars();
+
+        if (targetView.id === 'view-home') {
+          await renderHomeHub();
+        } else if (targetView.id === 'view-share') {
+          await renderShareView();
+        } else if (targetView.id === 'view-profile') {
+          await renderMyProfile();
+        } else if (targetView.id === 'view-search') {
+          if (!hasInitialSearchSelection) {
+            await handleSearchProfiles(false);
+          } else {
+            renderSearchSelection(cachedSearchSelection);
+          }
+        } else if (targetView.id === 'view-invites') {
+          await renderInvites();
+        } else if (targetView.id === 'view-account') {
+          updateAccountStatusUI();
+        }
+
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      } finally {
+        isNavigating = false;
+      }
+    }
+
+    // =========================================================================
+    // 4. AUTENTICAÇÃO E SESSÃO (COM MENSAGENS CLARAS EM PORTUGUÊS)
+    // =========================================================================
+    function translateAuthError(rawMessage) {
+      const msg = String(rawMessage || '').trim();
+      if (/invalid login credentials/i.test(msg)) {
+        return 'E-mail ou senha inválidos. Verifique suas credenciais ou crie uma conta.';
+      }
+      if (/email not confirmed/i.test(msg)) {
+        return 'Confirme seu endereço de e-mail antes de fazer login.';
+      }
+      return msg || 'Não foi possível concluir a autenticação.';
+    }
+
+    async function handleLogin(e) {
+      if (e && typeof e.preventDefault === 'function') {
+        e.preventDefault();
+      }
+
+      setBannerMessage('login-feedback', '');
+      const emailInput = document.getElementById('login-email');
+      const passwordInput = document.getElementById('login-password');
+      const email = emailInput ? String(emailInput.value || '').trim() : '';
+      const password = passwordInput ? String(passwordInput.value || '') : '';
+
+      if (!email || !password) {
+        setBannerMessage('login-feedback', 'Preencha seu e-mail e sua senha para entrar.', 'error');
+        return;
+      }
+
+      if (!supabaseClient) {
+        setBannerMessage('login-feedback', 'Conexão com o Supabase não inicializada.', 'error');
+        return;
+      }
+
+      setButtonLoading('login-submit-btn', true, 'Entrando...', 'Entrar');
+      setBannerMessage('login-feedback', 'Verificando credenciais...', 'info');
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
+
+        if (error) {
+          const friendlyMsg = translateAuthError(error.message);
+          setBannerMessage('login-feedback', friendlyMsg, 'error');
+          showToast(friendlyMsg);
+          return;
+        }
+
+        if (!data || !data.session || !data.session.user) {
+          setBannerMessage('login-feedback', 'Sessão não iniciada. Tente novamente.', 'error');
+          return;
+        }
+
+        await window.NodusDB.hydrateSession(data.session);
+        setBannerMessage('login-feedback', 'Login realizado com sucesso!', 'success');
+        showToast('Bem-vindo de volta');
+        await switchView('home');
+      } catch (err) {
+        const friendlyMsg = translateAuthError(err && err.message);
+        setBannerMessage('login-feedback', friendlyMsg, 'error');
+        showToast(friendlyMsg);
+      } finally {
+        setButtonLoading('login-submit-btn', false, 'Entrando...', 'Entrar');
+      }
+    }
+
+    async function handleSignup(e) {
+      if (e && typeof e.preventDefault === 'function') {
+        e.preventDefault();
+      }
+
+      setBannerMessage('signup-feedback', '');
+      const emailInput = document.getElementById('signup-email');
+      const passwordInput = document.getElementById('signup-password');
+      const email = emailInput ? String(emailInput.value || '').trim() : '';
+      const password = passwordInput ? String(passwordInput.value || '') : '';
+
+      if (!email || !password) {
+        setBannerMessage('signup-feedback', 'Informe um e-mail e uma senha.', 'error');
+        return;
+      }
+
+      if (!supabaseClient) {
+        setBannerMessage('signup-feedback', 'Conexão com o Supabase não inicializada.', 'error');
+        return;
+      }
+
+      setButtonLoading('signup-submit-btn', true, 'Criando conta...', 'Criar conta');
+      setBannerMessage('signup-feedback', 'Criando sua conta...', 'info');
+
+      try {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password
+        });
+
+        if (error) {
+          const msg = translateAuthError(error.message);
+          setBannerMessage('signup-feedback', msg, 'error');
+          showToast(msg);
+          return;
+        }
+
+        if (data && data.session && data.session.user) {
+          await window.NodusDB.hydrateSession(data.session);
+          setBannerMessage('signup-feedback', 'Conta criada! Redirecionando...', 'success');
+          showToast('Conta criada com sucesso');
+          await switchView('home');
+        } else {
+          setBannerMessage(
+            'signup-feedback',
+            'Conta registrada. Confirme seu e-mail se necessário e depois faça login.',
+            'success'
+          );
+          showToast('Conta registrada');
+        }
+      } catch (err) {
+        const msg = translateAuthError(err && err.message);
+        setBannerMessage('signup-feedback', msg, 'error');
+        showToast(msg);
+      } finally {
+        setButtonLoading('signup-submit-btn', false, 'Criando conta...', 'Criar conta');
+      }
+    }
+
+    async function handleLogout() {
+      const wasAuth = isUserAuthenticated();
+      try {
+        if (supabaseClient && wasAuth) {
+          await supabaseClient.auth.signOut();
+        }
+      } catch (err) {
+        console.warn('Erro ao encerrar sessão:', err);
+      }
+      window.NodusDB.resetLocalState();
+      showToast(wasAuth ? 'Sessão encerrada' : 'Abrindo login');
+      await switchView('login');
+    }
+
+    function openForgotModal() {
+      setBannerMessage('forgot-feedback', '');
+      const loginEmail = document.getElementById('login-email');
+      const forgotEmail = document.getElementById('forgot-email');
+      if (loginEmail && forgotEmail && loginEmail.value.trim()) {
+        forgotEmail.value = loginEmail.value.trim();
+      }
+      const modal = document.getElementById('forgot-modal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeForgotModal() {
+      const modal = document.getElementById('forgot-modal');
+      if (modal) modal.classList.remove('open');
+      setBannerMessage('forgot-feedback', '');
+    }
+
+    async function handleForgotSubmit(e) {
+      e.preventDefault();
+      setBannerMessage('forgot-feedback', '');
+      const emailInput = document.getElementById('forgot-email');
+      const email = emailInput ? String(emailInput.value || '').trim() : '';
+
+      if (!email) {
+        setBannerMessage('forgot-feedback', 'Digite um e-mail válido.', 'error');
+        return;
+      }
+
+      if (!supabaseClient) {
+        setBannerMessage('forgot-feedback', 'Serviço indisponível no momento.', 'error');
+        return;
+      }
+
+      setButtonLoading('forgot-submit-btn', true, 'Enviando...', 'Enviar link');
+      try {
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+        if (error) {
+          setBannerMessage('forgot-feedback', translateAuthError(error.message), 'error');
+          return;
+        }
+        setBannerMessage('forgot-feedback', 'Se o e-mail estiver cadastrado, enviamos o link de recuperação.', 'success');
+        showToast('Solicitação enviada');
+      } catch (err) {
+        setBannerMessage('forgot-feedback', translateAuthError(err && err.message), 'error');
+      } finally {
+        setButtonLoading('forgot-submit-btn', false, 'Enviando...', 'Enviar link');
+      }
+    }
+
+    // =========================================================================
+    // 5. INÍCIO, BUSCA ALEATÓRIA CONTROLADA (FISHER-YATES), PERFIL E CONVITES
+    // =========================================================================
+    async function renderHomeHub() {
+      try {
+        const badgeEl = document.getElementById('hub-invites-badge');
+        if (!badgeEl) return;
+        const invites = await window.NodusDB.getReceivedInvites();
+        const count = Array.isArray(invites) ? invites.length : 0;
+        badgeEl.textContent = String(count);
+        badgeEl.classList.toggle('hidden', count === 0);
+      } catch (err) {
+        console.error('Erro ao renderizar hub inicial:', err);
+      }
+    }
+
+    /**
+     * Renderiza uma seleção já definida de até 5 perfis sem re-sortear.
+     * Cartões limpos na listagem frontal (avatar, nome, @usuario/bio) sem botões ou contadores de curtir/curtido.
+     */
+    function renderSearchSelection(profiles) {
+      const listEl = document.getElementById('search-list');
+      const emptyEl = document.getElementById('search-empty');
+      if (!listEl || !emptyEl) return;
+
+      const items = Array.isArray(profiles) ? profiles.slice(0, 5) : [];
+      if (!items.length) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = items
+        .map((prof) => {
+          const displayName = (prof.name || '').trim() || 'Myname';
+          const parsedIg = parseInstagramInput(prof.instagram);
+          const subText = parsedIg.handle
+            ? parsedIg.handle
+            : ((prof.bio || '').trim() || 'Criador no Nodus');
+
+          return `
+            <div class="person-card">
+              <button type="button" class="person-card-main" onclick="openProfileDetail('${escapeHtml(prof.id)}')">
+                <div class="avatar-sm">${buildAvatarContent(prof.avatarUrl, displayName)}</div>
+                <div style="min-width:0;flex:1;">
+                  <div class="person-card-name">${escapeHtml(displayName)}</div>
+                  <div class="person-card-sub">${escapeHtml(subText)}</div>
+                </div>
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    /**
+     * Embaralha perfis via Fisher-Yates e sorteia até 5 perfis APENAS quando
+     * chamado explicitamente no clique de "Buscar" ou na primeira carga sem seleção.
+     */
+    async function handleSearchProfiles(notify = false) {
+      try {
+        const allProfiles = await window.NodusDB.searchProfiles();
+        const shuffled = shuffleFisherYates(allProfiles);
+        cachedSearchSelection = shuffled.slice(0, 5);
+        hasInitialSearchSelection = true;
+
+        renderSearchSelection(cachedSearchSelection);
+
+        if (!cachedSearchSelection.length) {
+          if (notify) showToast('Nenhum perfil encontrado');
+          return;
+        }
+
+        if (notify) {
+          const count = cachedSearchSelection.length;
+          showToast(count === 1 ? '1 perfil sorteado' : `${count} perfis sorteados`);
+        }
+      } catch (err) {
+        console.error('Erro ao buscar perfis:', err);
+        showToast('Erro ao buscar perfis');
+      }
+    }
+
+    async function renderInvites() {
+      try {
+        const listEl = document.getElementById('invites-list');
+        const emptyEl = document.getElementById('invites-empty');
+        if (!listEl || !emptyEl) return;
+
+        const invites = await window.NodusDB.getReceivedInvites();
+        const items = Array.isArray(invites) ? invites : [];
+
+        if (!items.length) {
+          listEl.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+        } else {
+          emptyEl.classList.add('hidden');
+          listEl.innerHTML = items
+            .map((inv) => {
+              const senderName = (inv.senderName || '').trim() || 'Myname';
+              return `
+                <div class="person-card">
+                  <button type="button" class="person-card-main" onclick="openProfileDetail('${escapeHtml(inv.senderId)}')">
+                    <div class="avatar-sm">${buildAvatarContent(inv.senderAvatarUrl, senderName)}</div>
+                    <div class="person-card-name">${escapeHtml(senderName)}</div>
+                  </button>
+                  <button type="button" class="trash-btn" aria-label="Remover convite" onclick="handleDeleteInvite('${escapeHtml(inv.id)}')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                  </button>
+                </div>
+              `;
+            })
+            .join('');
+        }
+      } catch (err) {
+        console.error('Erro ao renderizar convites:', err);
+      }
+    }
+
+    async function renderMyProfile() {
+      const profile = await window.NodusDB.getMyProfile();
+      const displayName = (profile.name || '').trim() || (isUserAuthenticated() ? 'Myname' : 'Visitante');
+
+      document.getElementById('my-avatar-display').innerHTML = buildAvatarContent(
+        profile.avatarUrl,
+        displayName
+      );
+      document.getElementById('my-name-display').textContent = displayName;
+
+      const igBtn = document.getElementById('my-instagram-display');
+      const igEmptyEl = document.getElementById('my-instagram-empty');
+      const parsedIg = parseInstagramInput(profile.instagram);
+      if (parsedIg.handle && parsedIg.url) {
+        igBtn.querySelector('span').textContent = parsedIg.handle;
+        igBtn.dataset.url = parsedIg.url;
+        igBtn.classList.remove('hidden');
+        if (igEmptyEl) igEmptyEl.classList.add('hidden');
+      } else {
+        igBtn.dataset.url = '';
+        igBtn.classList.add('hidden');
+        if (igEmptyEl) {
+          igEmptyEl.textContent = 'Instagram não informado';
+          igEmptyEl.classList.remove('hidden');
+        }
+      }
+
+      const bioEl = document.getElementById('my-bio-display');
+      if (profile.bio && profile.bio.trim()) {
+        bioEl.textContent = profile.bio.trim();
+        bioEl.classList.remove('empty');
+      } else {
+        bioEl.textContent = 'Sem bio';
+        bioEl.classList.add('empty');
+      }
+
+      document.getElementById('my-likes-count').textContent = formatLikesLabel(profile.likesCount || 0);
+    }
+
+    async function openMyInstagram() {
+      const profile = await window.NodusDB.getMyProfile();
+      const parsedIg = parseInstagramInput(profile.instagram);
+      if (!parsedIg.url) {
+        showToast('Instagram não informado');
+        return;
+      }
+      openExternalLinkSafely(parsedIg.url);
+    }
+
+    /**
+     * Permite abrir e explorar a tela Editar Perfil mesmo no modo visitante.
+     * O bloqueio com aviso de conta acontece apenas ao clicar em "Salvar".
+     */
+    async function openEditProfile() {
+      setBannerMessage('edit-profile-feedback', '');
+      const profile = await window.NodusDB.getMyProfile();
+      const defaultDisplayName = isUserAuthenticated() ? (profile.name || '') : '';
+      draftAvatarDataUrl = sanitizeMediaUrl(profile.avatarUrl || '');
+      window.NodusDB.pendingAvatarFile = null;
+
+      document.getElementById('edit-name-input').value = defaultDisplayName;
+      document.getElementById('edit-instagram-input').value = profile.instagram || '';
+      document.getElementById('edit-bio-input').value = profile.bio || '';
+      document.getElementById('edit-avatar-input').value = '';
+      document.getElementById('edit-avatar-preview').innerHTML = buildAvatarContent(
+        draftAvatarDataUrl,
+        defaultDisplayName || 'Myname'
+      );
+
+      await switchView('edit-profile');
+    }
+
+    function handleAvatarSelected(e) {
+      setBannerMessage('edit-profile-feedback', '');
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      window.NodusDB.pendingAvatarFile = file;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        draftAvatarDataUrl = sanitizeMediaUrl(String(ev.target.result || ''));
+        const currentName = document.getElementById('edit-name-input').value || 'Myname';
+        document.getElementById('edit-avatar-preview').innerHTML = buildAvatarContent(
+          draftAvatarDataUrl,
+          currentName
+        );
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function handleSaveProfile(e) {
+      e.preventDefault();
+      if (!isUserAuthenticated()) {
+        openAccountRequiredModal(
+          'Você precisa ter uma conta para salvar as alterações do seu perfil. Entre na sua conta ou crie uma gratuitamente.'
+        );
+        return;
+      }
+
+      setBannerMessage('edit-profile-feedback', '');
+      setButtonLoading('save-profile-btn', true, 'Salvando...', 'Salvar');
+      setBannerMessage('edit-profile-feedback', 'Salvando alterações no Supabase...', 'info');
+
+      try {
+        const result = await window.NodusDB.updateMyProfile({
+          name: document.getElementById('edit-name-input').value,
+          instagram: document.getElementById('edit-instagram-input').value,
+          bio: document.getElementById('edit-bio-input').value,
+          avatarUrl: draftAvatarDataUrl
+        });
+
+        if (result && result.warning) {
+          setBannerMessage('edit-profile-feedback', result.warning, 'error');
+          showToast('Perfil salvo com aviso na foto');
+          await renderMyProfile();
+          return;
+        }
+
+        setBannerMessage('edit-profile-feedback', 'Perfil salvo com sucesso!', 'success');
+        showToast('Perfil salvo');
+        await switchView('profile');
+      } catch (err) {
+        const msg = (err && err.message) || 'Erro ao salvar perfil';
+        setBannerMessage('edit-profile-feedback', msg, 'error');
+        showToast(msg);
+      } finally {
+        setButtonLoading('save-profile-btn', false, 'Salvando...', 'Salvar');
+      }
+    }
+
+    async function openProfileDetail(profileId) {
+      const prof = await window.NodusDB.getProfileById(profileId);
+      if (!prof) return;
+
+      activeDetailProfileId = profileId;
+      activeDetailProfileSnapshot = { ...prof };
+      const displayName = (prof.name || '').trim() || 'Myname';
+
+      document.getElementById('detail-avatar').innerHTML = buildAvatarContent(prof.avatarUrl, displayName);
+      document.getElementById('detail-name').textContent = displayName;
+
+      const igEl = document.getElementById('detail-instagram');
+      const parsedIg = parseInstagramInput(prof.instagram);
+      if (parsedIg.handle && parsedIg.url) {
+        igEl.innerHTML = `
+          <button type="button" class="profile-handle-link" onclick="openExternalLinkSafely('${escapeHtml(parsedIg.url)}')">
+            <span>${escapeHtml(parsedIg.handle)}</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </button>
+        `;
+      } else {
+        igEl.textContent = 'Instagram não informado';
+      }
+
+      const bioEl = document.getElementById('detail-bio');
+      if (prof.bio && prof.bio.trim()) {
+        bioEl.textContent = prof.bio.trim();
+        bioEl.classList.remove('empty');
+      } else {
+        bioEl.textContent = 'Sem bio';
+        bioEl.classList.add('empty');
+      }
+
+      syncDetailInteractions(prof);
+      await switchView('profile-detail');
+    }
+
+    function syncDetailInteractions(prof) {
+      const isLiked = window.NodusDB.likedIds.includes(prof.id);
+      const isOwnProfile = Boolean(
+        window.NodusDB.session &&
+        window.NodusDB.session.userId &&
+        window.NodusDB.session.userId === prof.id
+      );
+      const likeBtn = document.getElementById('detail-like-btn');
+      const likeIcon = document.getElementById('detail-like-icon');
+      const likeText = document.getElementById('detail-like-text');
+      const countEl = document.getElementById('detail-likes-count');
+
+      const safeCount = Math.max(0, Number(prof.likesCount) || 0);
+
+      likeBtn.disabled = isOwnProfile;
+      likeBtn.classList.toggle('liked', isLiked);
+      likeIcon.setAttribute('fill', isLiked ? 'currentColor' : 'none');
+      likeText.textContent = isOwnProfile ? 'Seu perfil' : (isLiked ? 'Curtido' : 'Curtir');
+      countEl.textContent = formatLikesLabel(safeCount);
+
+      const isInvited = window.NodusDB.invitedIds.includes(prof.id);
+      document.getElementById('detail-invite-text').textContent = isInvited
+        ? 'Convite enviado'
+        : 'Convidar a conhecer seu perfil';
+    }
+
+    async function handleToggleLike() {
+      if (!activeDetailProfileId) return;
+      if (!isUserAuthenticated()) {
+        openAccountRequiredModal(
+          'Você precisa ter uma conta para curtir perfis. Entre na sua conta ou crie uma gratuitamente.'
+        );
+        return;
+      }
+
+      setBannerMessage('detail-feedback', '');
+
+      try {
+        const result = await window.NodusDB.toggleLike(activeDetailProfileId);
+        if (!result) return;
+
+        const updatedProf = {
+          ...(activeDetailProfileSnapshot || { id: activeDetailProfileId, name: 'Myname' }),
+          id: activeDetailProfileId,
+          likesCount: Math.max(0, Number(result.likesCount) || 0)
+        };
+        activeDetailProfileSnapshot = updatedProf;
+        syncDetailInteractions(updatedProf);
+      } catch (err) {
+        const msg = err.message || 'Erro ao curtir';
+        setBannerMessage('detail-feedback', msg, 'error');
+        showToast(msg);
+      }
+    }
+
+    async function handleSendInvite() {
+      if (!activeDetailProfileId) return;
+      if (!isUserAuthenticated()) {
+        openAccountRequiredModal(
+          'Você precisa ter uma conta para convidar alguém a conhecer seu perfil. Entre na sua conta ou crie uma gratuitamente.'
+        );
+        return;
+      }
+
+      setBannerMessage('detail-feedback', '');
+      try {
+        const ok = await window.NodusDB.sendInvite(activeDetailProfileId);
+        const prof = (await window.NodusDB.getProfileById(activeDetailProfileId)) || activeDetailProfileSnapshot;
+        if (prof) syncDetailInteractions(prof);
+        if (ok) {
+          await renderHomeHub();
+          showToast('Convite enviado');
+        }
+      } catch (err) {
+        const msg = err.message || 'Erro ao enviar convite';
+        setBannerMessage('detail-feedback', msg, 'error');
+        showToast(msg);
+      }
+    }
+
+    async function handleDeleteInvite(inviteId) {
+      if (!isUserAuthenticated()) {
+        openAccountRequiredModal('Você precisa ter uma conta para gerenciar convites.');
+        return;
+      }
+
+      try {
+        const deleted = await window.NodusDB.deleteInvite(inviteId);
+        if (deleted) {
+          await renderInvites();
+          await renderHomeHub();
+          showToast('Convite removido');
+        }
+      } catch (err) {
+        showToast(err.message || 'Erro ao remover convite');
+      }
+    }
+
+    // =========================================================================
+    // 6. COMPARTILHAMENTO E DOWNLOAD PWA
+    // =========================================================================
+    async function getShareContextData() {
+      const shareUrl = getPublicAppUrl();
+      const shareText = 'Conecte-se comigo no Nodus Networking para divulgar perfis e ganhar visitas no Instagram!';
+      return {
+        shareUrl,
+        shareText,
+        fullPayload: `${shareText} ${shareUrl}`
+      };
+    }
+
+    async function renderShareView() {
+      try {
+        const data = await getShareContextData();
+        const urlEl = document.getElementById('share-app-url-display');
+        if (urlEl) urlEl.textContent = data.shareUrl;
+      } catch (err) {
+        console.error('Erro ao renderizar tela Compartilhar:', err);
+      }
+    }
+
+    async function handleCopyShareInfo() {
+      const data = await getShareContextData();
+      const copied = await copyTextWithFallback(data.shareUrl);
+      const btnText = document.getElementById('copy-share-btn-text');
+      if (copied) {
+        setBannerMessage('share-feedback', 'Link oficial copiado!', 'success');
+        showToast('Link oficial copiado!');
+        if (btnText) {
+          btnText.textContent = 'Copiado!';
+          clearTimeout(window.__copyShareTimer);
+          window.__copyShareTimer = setTimeout(() => {
+            btnText.textContent = 'Copiar link oficial';
+          }, 2000);
+        }
+      } else {
+        setBannerMessage('share-feedback', data.shareUrl, 'info');
+      }
+    }
+
+    async function handleCopyAppLink() {
+      const url = getPublicAppUrl();
+      const copied = await copyTextWithFallback(url);
+      showToast(copied ? 'Link oficial copiado!' : url);
+    }
+
+    async function handleShareWhatsApp() {
+      const data = await getShareContextData();
+      const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(data.fullPayload)}`;
+      openExternalLinkSafely(waUrl);
+    }
+
+    async function handleShareApp() {
+      try {
+        const data = await getShareContextData();
+        if (navigator.share && typeof navigator.share === 'function') {
+          try {
+            await navigator.share({
+              title: 'Nodus Networking',
+              text: data.shareText,
+              url: data.shareUrl
+            });
+            showToast('Compartilhado com sucesso!');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') {
+              return;
+            }
+          }
+        }
+        const copied = await copyTextWithFallback(data.fullPayload);
+        if (copied) {
+          setBannerMessage('share-feedback', 'Link copiado para compartilhar!', 'success');
+          showToast('Link copiado!');
+        } else {
+          setBannerMessage('share-feedback', data.fullPayload, 'info');
+        }
+      } catch (_) {
+        showToast('Não foi possível abrir o compartilhamento');
+      }
+    }
+
+    // Exposição global das funções principais
+    window.setAppTheme = setAppTheme;
+    window.toggleAppTheme = toggleAppTheme;
+    window.enterGuestMode = enterGuestMode;
+    window.openAccountRequiredModal = openAccountRequiredModal;
+    window.closeAccountRequiredModal = closeAccountRequiredModal;
+    window.goToAuthFromModal = goToAuthFromModal;
+    window.renderHomeHub = renderHomeHub;
+    window.handleSearchProfiles = handleSearchProfiles;
+    window.renderInvites = renderInvites;
+    window.renderMyProfile = renderMyProfile;
+    window.switchView = switchView;
+    window.navigateTo = navigateTo;
+    window.handleShareApp = handleShareApp;
+    window.sanitizeExternalHttpUrl = sanitizeExternalHttpUrl;
+    window.sanitizeMediaUrl = sanitizeMediaUrl;
+    window.parseInstagramInput = parseInstagramInput;
+    window.openExternalLinkSafely = openExternalLinkSafely;
+
+    // Inicialização direta: se houver sessão autenticada abre Início; caso contrário abre Login
+    document.addEventListener('DOMContentLoaded', async () => {
+      syncThemeControlsUI();
+
+      if (supabaseClient) {
+        supabaseClient.auth.onAuthStateChange(async (event, session) => {
+          if (event === 'SIGNED_OUT') {
+            window.NodusDB.resetLocalState();
+          } else if (session && session.user) {
+            await window.NodusDB.hydrateSession(session);
+            syncGuestNoticeBars();
+            updateAccountStatusUI();
+            await renderHomeHub();
+          }
+        });
+
+        try {
+          const { data } = await supabaseClient.auth.getSession();
+          if (data && data.session && data.session.user) {
+            await window.NodusDB.hydrateSession(data.session);
+            await switchView('home');
+            return;
+          }
+        } catch (err) {
+          console.error('Erro ao verificar sessão inicial:', err);
+        }
+      }
+
+      await switchView('login');
+    });
+
+    // Re-sincroniza curtidas e interações com o Supabase ao retornar para o aplicativo ou aba
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState === 'visible') {
+        const session = window.NodusDB.session;
+        if (supabaseClient && session && session.isAuthenticated && session.userId) {
+          await window.NodusDB.getMyProfile();
+          await window.NodusDB.loadUserInteractions(session.userId);
+          if (document.getElementById('view-profile')?.classList.contains('active')) {
+            await renderMyProfile();
+          } else if (document.getElementById('view-profile-detail')?.classList.contains('active') && activeDetailProfileId) {
+            const refreshed = await window.NodusDB.getProfileById(activeDetailProfileId);
+            if (refreshed) {
+              activeDetailProfileSnapshot = refreshed;
+              syncDetailInteractions(refreshed);
+            }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
