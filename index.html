@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#9b1f8c" />
   <title>Nodus Networking — nodusnetworking.com</title>
   <!-- Fonte Inter -->
@@ -11,6 +11,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Cliente oficial do Supabase via CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- SDK AppLixir para anúncios em vídeo premiado -->
+  <script src="https://cdn.applixir.com/applixir.app.v6.1.0.js"></script>
   <!-- Aplica o tema salvo ou preferência do sistema antes da primeira pintura para evitar flash -->
   <script>
     (function applyInitialTheme() {
@@ -491,6 +493,14 @@
     .btn-whatsapp:active {
       transform: scale(0.985);
       background-color: #15803d;
+    }
+
+    .whatsapp-helper-text {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+      margin: 8px 0 14px;
+      line-height: 1.45;
     }
 
     .text-link-center {
@@ -1189,6 +1199,10 @@
         </svg>
         <span>Entrar sem uma conta</span>
       </button>
+
+      <button type="button" class="text-link-center link-muted" style="margin-top: 10px; font-size: 12.5px; text-decoration: underline;" onclick="switchView('terms')">
+        Termos e Privacidade
+      </button>
     </main>
 
     <!-- ===================================================================
@@ -1238,7 +1252,7 @@
     </main>
 
     <!-- ===================================================================
-         3. TELA: INÍCIO ("Início")
+         3. TELA: INÍCIO ("Início") — BOTÃO COMPARTILHAR REMOVIDO
     ==================================================================== -->
     <section id="view-home" class="view">
       <div class="brand-header" style="margin-bottom: 18px;">
@@ -1297,7 +1311,7 @@
           <span class="hub-icon-circle">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
           </span>
           <span class="hub-card-label">Conta</span>
@@ -1323,19 +1337,6 @@
             </svg>
           </span>
           <span class="hub-card-label">Download</span>
-        </button>
-
-        <button type="button" class="hub-card" onclick="switchView('share')">
-          <span class="hub-icon-circle">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="18" cy="5" r="3"></circle>
-              <circle cx="6" cy="12" r="3"></circle>
-              <circle cx="18" cy="19" r="3"></circle>
-              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-            </svg>
-          </span>
-          <span class="hub-card-label">Compartilhar</span>
         </button>
       </div>
     </section>
@@ -1379,7 +1380,7 @@
         <div class="info-card">
           <div class="info-card-title">4. Convites recebidos, instalação e compartilhamento</div>
           <p class="info-card-text">
-            Acompanhe seus convites recebidos em "Convites", instale o app na tela inicial em "Download" e indique amigos em "Compartilhar".
+            Acompanhe seus convites recebidos em "Convites", instale o app na tela inicial em "Download" e convide amigos pelo WhatsApp direto em "Encontrar".
           </p>
         </div>
       </div>
@@ -1498,7 +1499,52 @@
     </section>
 
     <!-- ===================================================================
-         6. TELA: COMPARTILHAR ("Compartilhar")
+         5B. TELA: TERMOS E PRIVACIDADE ("Termos e Privacidade")
+    ==================================================================== -->
+    <section id="view-terms" class="view">
+      <div class="top-bar">
+        <button type="button" class="icon-back-btn" aria-label="Voltar para Entrar" onclick="switchView('login')">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+        <h2 class="top-bar-title">Termos e Privacidade</h2>
+      </div>
+
+      <div class="info-sections">
+        <div class="info-card">
+          <div class="info-card-title">1. Uso da plataforma Nodus Networking</div>
+          <p class="info-card-text">
+            O Nodus Networking (nodusnetworking.com) é uma comunidade para descoberta de perfis, networking e divulgação de Instagram. Ao utilizar o app, você concorda em respeitar outros membros e não publicar conteúdos ofensivos, enganosos ou que violem direitos de terceiros.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-title">2. Perfis e divulgação de Instagram</div>
+          <p class="info-card-text">
+            Você é responsável pelas informações do seu perfil (nome, foto, bio e @ ou link do Instagram). Ao adicionar seu @ ou link, o acesso ao seu perfil público no Instagram pode ser exibido e aberto por outros usuários da plataforma.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-title">3. Curtidas, convites e busca de perfis</div>
+          <p class="info-card-text">
+            As interações de curtir e convidar perfis são voltadas ao networking genuíno entre contas. Na tela Encontrar, a busca sorteia perfis da comunidade e utiliza anúncios em vídeo premiado da AppLixir antes ou durante a ação para apoiar a manutenção gratuita do serviço.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-title">4. Dados de conta, modo visitante e privacidade</div>
+          <p class="info-card-text">
+            Quando você entra com sua conta, informações de autenticação, perfil, curtidas e convites são salvos e sincronizados com o serviço de nuvem da plataforma, enquanto preferências locais (como tema claro e escuro) ficam armazenadas no seu navegador. No modo visitante, você pode explorar o app sem vincular alterações permanentes de conta até decidir entrar ou criar uma conta.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         6. TELA: COMPARTILHAR ("Compartilhar") — MANTIDA PARA COMPATIBILIDADE
     ==================================================================== -->
     <section id="view-share" class="view">
       <div class="top-bar">
@@ -1515,28 +1561,6 @@
 
       <div class="info-sections">
         <div class="info-card">
-          <div class="guide-illustration" style="margin-top: 0;">
-            <svg viewBox="0 0 280 136" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustração de compartilhamento do Nodus Networking">
-              <rect x="24" y="16" width="66" height="104" rx="14" fill="var(--pink-soft-bg)" stroke="var(--purple-mid)" stroke-width="2"/>
-              <circle cx="57" cy="46" r="14" fill="var(--purple-mid)"/>
-              <text x="57" y="51" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="14" font-weight="800">N</text>
-              <rect x="38" y="70" width="38" height="7" rx="3.5" fill="var(--pink-avatar-bg)"/>
-              <rect x="43" y="82" width="28" height="6" rx="3" fill="var(--border-input)"/>
-
-              <path d="M96 68h88" stroke="var(--purple-light)" stroke-width="2.2" stroke-dasharray="4 4"/>
-              <circle cx="140" cy="68" r="20" fill="var(--pink-avatar-bg)" stroke="var(--purple-mid)" stroke-width="2"/>
-              <circle cx="147" cy="60" r="3" fill="var(--purple-mid)"/>
-              <circle cx="132" cy="68" r="3" fill="var(--purple-mid)"/>
-              <circle cx="147" cy="76" r="3" fill="var(--purple-mid)"/>
-              <path d="M135 66.5l9-5M135 69.5l9 5" stroke="var(--purple-mid)" stroke-width="1.8" stroke-linecap="round"/>
-
-              <rect x="190" y="16" width="66" height="104" rx="14" fill="var(--pink-soft-bg)" stroke="var(--purple-mid)" stroke-width="2"/>
-              <circle cx="223" cy="46" r="14" fill="var(--pink-avatar-bg)" stroke="var(--purple-mid)" stroke-width="1.8"/>
-              <path d="M217 46l4 4 8-8" stroke="var(--purple-mid)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="204" y="70" width="38" height="7" rx="3.5" fill="var(--pink-avatar-bg)"/>
-              <rect x="209" y="82" width="28" height="6" rx="3" fill="var(--border-input)"/>
-            </svg>
-          </div>
           <div class="info-card-title">Convide sua rede para o Nodus</div>
           <p class="info-card-text">
             Compartilhe o link oficial em um toque pelo WhatsApp, menu do aparelho ou área de transferência.
@@ -1560,7 +1584,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
           </svg>
-          <span>Enviar pelo WhatsApp</span>
+          <span>Compartilhar com WhatsApp</span>
         </button>
 
         <button type="button" class="btn-pill-outline" onclick="handleShareApp()">
@@ -1669,12 +1693,23 @@
     </section>
 
     <!-- ===================================================================
-         9. TELA: ENCONTRAR ("Encontrar")
+         9. TELA: ENCONTRAR ("Encontrar") — WHATSAPP + TEXTO ACIMA DE BUSCAR
     ==================================================================== -->
     <section id="view-search" class="view">
       <h1 class="page-title" style="padding-right: 44px;">Encontrar</h1>
 
-      <button type="button" class="btn-pill-primary" onclick="handleSearchProfiles(true)">
+      <button type="button" class="btn-whatsapp" onclick="handleShareWhatsApp()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+        </svg>
+        <span>Compartilhar com WhatsApp</span>
+      </button>
+
+      <p class="whatsapp-helper-text">
+        Envie para 5 amigos para que eles também possam divulgar seu Instagram no nosso site
+      </p>
+
+      <button id="watch-ad-btn" type="button" class="btn-pill-primary">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="23 4 23 10 17 10"></polyline>
           <polyline points="1 20 1 14 7 14"></polyline>
@@ -1910,6 +1945,9 @@
         </form>
       </div>
     </div>
+
+    <!-- Contêiner do player de vídeo premiado AppLixir -->
+    <div id="applixir-ad-container"></div>
   </div>
 
   <script>
@@ -2037,17 +2075,11 @@
       }
     ];
 
-    /**
-     * Formata a contagem de curtidas no singular ("1 curtida") ou plural ("X curtidas").
-     */
     function formatLikesLabel(count) {
       const safeNum = Math.max(0, Number(count) || 0);
       return safeNum === 1 ? '1 curtida' : `${safeNum} curtidas`;
     }
 
-    /**
-     * Valida e retorna apenas URLs externas http: ou https: seguras (bloqueia blob:, data:, javascript:, scf.usercontent.goog).
-     */
     function sanitizeExternalHttpUrl(rawUrl) {
       const value = String(rawUrl || '').trim();
       if (!value) return '';
@@ -2066,9 +2098,6 @@
       return '';
     }
 
-    /**
-     * Sanitiza URLs de mídia (permite https:// e data:image/*; bloqueia blob: e scf.usercontent.goog).
-     */
     function sanitizeMediaUrl(rawUrl) {
       const value = String(rawUrl || '').trim();
       if (!value) return '';
@@ -2082,9 +2111,6 @@
       return safe === OFFICIAL_APP_URL && !value.includes('nodusnetworking.com') ? '' : safe;
     }
 
-    /**
-     * Interpreta @usuario ou link do Instagram e retorna handle (@usuario), username e url (https://www.instagram.com/<usuario>).
-     */
     function parseInstagramInput(rawInput) {
       const clean = String(rawInput || '').trim();
       if (!clean) {
@@ -2119,9 +2145,6 @@
       };
     }
 
-    /**
-     * Abre links externos HTTP/HTTPS em nova aba com segurança (noopener,noreferrer) e sem navegação blob:.
-     */
     function openExternalLinkSafely(rawUrl) {
       const safeUrl = sanitizeExternalHttpUrl(rawUrl);
       if (!safeUrl) {
@@ -2134,9 +2157,6 @@
       }
     }
 
-    /**
-     * Retorna sempre a URL oficial https://nodusnetworking.com evitando qualquer blob: ou scf.usercontent.goog.
-     */
     function getPublicAppUrl() {
       const rawHref = String(window.location.href || '').trim();
       if (
@@ -2151,9 +2171,6 @@
       return OFFICIAL_APP_URL;
     }
 
-    /**
-     * Algoritmo Fisher-Yates para embaralhar arrays aleatoriamente sem mutar o array original.
-     */
     function shuffleFisherYates(list) {
       const arr = Array.isArray(list) ? list.slice() : [];
       for (let i = arr.length - 1; i > 0; i--) {
@@ -2165,7 +2182,6 @@
       return arr;
     }
 
-    // Intercepta e bloqueia qualquer abertura ou navegação para URLs blob: ou scf.usercontent.goog
     (function installPopupAndBlobGuards() {
       const nativeOpen = window.open.bind(window);
       window.open = function guardedOpen(url, target, features) {
@@ -2714,9 +2730,6 @@
         }
       },
 
-      /**
-       * Alterna curtida vinculada à conta autenticada no Supabase e re-lê a contagem do banco.
-       */
       async toggleLike(targetProfileId) {
         if (!targetProfileId) return null;
 
@@ -2778,9 +2791,6 @@
         return { liked: nextLiked, likesCount: nextCount };
       },
 
-      /**
-       * Envia convite ao perfil alvo no Supabase sem adicionar à caixa de Convites recebidos do próprio usuário.
-       */
       async sendInvite(receiverId) {
         if (!receiverId) return false;
 
@@ -2899,9 +2909,6 @@
       await switchView(targetView);
     }
 
-    /**
-     * Inicia o modo visitante ("Entrar sem uma conta") e abre a tela Início.
-     */
     async function enterGuestMode() {
       window.NodusDB.enterGuestSession();
       showToast('Entrando no modo visitante');
@@ -2948,9 +2955,6 @@
       }, 2500);
     }
 
-    /**
-     * Copia texto para a área de transferência com fallback para iFrames restritos.
-     */
     async function copyTextWithFallback(textToCopy) {
       try {
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -3026,9 +3030,6 @@
       }
     }
 
-    /**
-     * Alterna internamente entre as telas da aplicação sem recarregar ou navegar para blob:.
-     */
     async function switchView(viewNameOrId) {
       const raw = String(viewNameOrId || '').trim();
       if (!raw) return;
@@ -3064,7 +3065,8 @@
           'view-edit-profile',
           'view-about',
           'view-download',
-          'view-share'
+          'view-share',
+          'view-terms'
         ];
         const shouldShowNav = !hideNavViews.includes(targetView.id);
 
@@ -3198,7 +3200,10 @@
       try {
         const { data, error } = await supabaseClient.auth.signUp({
           email,
-          password
+          password,
+          options: {
+            emailRedirectTo: OFFICIAL_APP_URL
+          }
         });
 
         if (error) {
@@ -3279,7 +3284,9 @@
 
       setButtonLoading('forgot-submit-btn', true, 'Enviando...', 'Enviar link');
       try {
-        const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: OFFICIAL_APP_URL
+        });
         if (error) {
           setBannerMessage('forgot-feedback', translateAuthError(error.message), 'error');
           return;
@@ -3309,10 +3316,6 @@
       }
     }
 
-    /**
-     * Renderiza uma seleção já definida de até 5 perfis sem re-sortear.
-     * Cartões limpos na listagem frontal (avatar, nome, @usuario/bio) sem botões ou contadores de curtir/curtido.
-     */
     function renderSearchSelection(profiles) {
       const listEl = document.getElementById('search-list');
       const emptyEl = document.getElementById('search-empty');
@@ -3349,10 +3352,6 @@
         .join('');
     }
 
-    /**
-     * Embaralha perfis via Fisher-Yates e sorteia até 5 perfis APENAS quando
-     * chamado explicitamente no clique de "Buscar" ou na primeira carga sem seleção.
-     */
     async function handleSearchProfiles(notify = false) {
       try {
         const allProfiles = await window.NodusDB.searchProfiles();
@@ -3465,10 +3464,6 @@
       openExternalLinkSafely(parsedIg.url);
     }
 
-    /**
-     * Permite abrir e explorar a tela Editar Perfil mesmo no modo visitante.
-     * O bloqueio com aviso de conta acontece apenas ao clicar em "Salvar".
-     */
     async function openEditProfile() {
       setBannerMessage('edit-profile-feedback', '');
       const profile = await window.NodusDB.getMyProfile();
@@ -3559,18 +3554,41 @@
       document.getElementById('detail-name').textContent = displayName;
 
       const igEl = document.getElementById('detail-instagram');
+      igEl.innerHTML = '';
       const parsedIg = parseInstagramInput(prof.instagram);
       if (parsedIg.handle && parsedIg.url) {
-        igEl.innerHTML = `
-          <button type="button" class="profile-handle-link" onclick="openExternalLinkSafely('${escapeHtml(parsedIg.url)}')">
-            <span>${escapeHtml(parsedIg.handle)}</span>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-              <polyline points="15 3 21 3 21 9"></polyline>
-              <line x1="10" y1="14" x2="21" y2="3"></line>
-            </svg>
-          </button>
-        `;
+        const igBtn = document.createElement('button');
+        igBtn.type = 'button';
+        igBtn.className = 'profile-handle-link';
+        igBtn.addEventListener('click', () => openExternalLinkSafely(parsedIg.url));
+
+        const span = document.createElement('span');
+        span.textContent = parsedIg.handle;
+
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('width', '13');
+        svg.setAttribute('height', '13');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2.2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+
+        const p1 = document.createElementNS(svgNS, 'path');
+        p1.setAttribute('d', 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6');
+        const poly = document.createElementNS(svgNS, 'polyline');
+        poly.setAttribute('points', '15 3 21 3 21 9');
+        const line = document.createElementNS(svgNS, 'line');
+        line.setAttribute('x1', '10');
+        line.setAttribute('y1', '14');
+        line.setAttribute('x2', '21');
+        line.setAttribute('y2', '3');
+
+        svg.append(p1, poly, line);
+        igBtn.append(span, svg);
+        igEl.appendChild(igBtn);
       } else {
         igEl.textContent = 'Instagram não informado';
       }
@@ -3784,10 +3802,40 @@
     window.switchView = switchView;
     window.navigateTo = navigateTo;
     window.handleShareApp = handleShareApp;
+    window.handleShareWhatsApp = handleShareWhatsApp;
     window.sanitizeExternalHttpUrl = sanitizeExternalHttpUrl;
     window.sanitizeMediaUrl = sanitizeMediaUrl;
     window.parseInstagramInput = parseInstagramInput;
     window.openExternalLinkSafely = openExternalLinkSafely;
+
+    // Integração AppLixir ao clicar no botão "Buscar"
+    const applixirOptions = {
+      // Sandbox key: test ads only. Replace it with your own key after activation.
+      apiKey: "5a4db0c5-0000-4000-8000-5a4db0c50001",
+      injectionElementId: "applixir-ad-container",
+      adStatusCallbackFn: (status) => {
+        if (status && status.type === "complete") {
+          // Grant the reward here: execute profile search
+          handleSearchProfiles(true);
+        }
+      },
+      adErrorCallbackFn: (error) => {
+        console.error("Ad error:", error && error.getError ? error.getError().data : error);
+        // Fallback: still allow searching if ad fails to load
+        handleSearchProfiles(true);
+      }
+    };
+
+    const watchAdBtn = document.getElementById("watch-ad-btn");
+    if (watchAdBtn) {
+      watchAdBtn.addEventListener("click", () => {
+        if (typeof initializeAndOpenPlayer === "function") {
+          initializeAndOpenPlayer(applixirOptions);
+        } else {
+          handleSearchProfiles(true);
+        }
+      });
+    }
 
     // Inicialização direta: se houver sessão autenticada abre Início; caso contrário abre Login
     document.addEventListener('DOMContentLoaded', async () => {
